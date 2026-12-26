@@ -153,6 +153,12 @@ export class GameEngine {
   private sprintHoldTime = 0;
   private sprintHintLinger = 0;
 
+  private bossClueEl: HTMLDivElement | null = null;
+  private bossClueLineEl: HTMLDivElement | null = null;
+  private bossClueChipsEl: HTMLDivElement | null = null;
+  private bossClueVisible = false;
+  private bossClueLastKey = '';
+
   private banditCutsceneSnapshot: {
     playerX: number;
     playerY: number;
@@ -448,6 +454,7 @@ export class GameEngine {
     this.tutorial?.mount();
     this.weaponWheel?.mount();
     this.mountSprintHint();
+    this.mountBossClueBox();
     this.input.mount();
     void this.gpuWater.init();
 
@@ -811,6 +818,10 @@ export class GameEngine {
     this.weaponWheel?.destroy();
     this.sprintHintEl?.remove();
     this.sprintHintEl = null;
+    this.bossClueEl?.remove();
+    this.bossClueEl = null;
+    this.bossClueLineEl = null;
+    this.bossClueChipsEl = null;
   }
 
   private resetEncounterAndPlayerCombat(): void {
@@ -1068,6 +1079,7 @@ export class GameEngine {
       this.weaponWheel?.isOpen()
     ) {
       this.setSprintHintVisible(false);
+      this.setBossClueVisible(false);
       this.lastTime = ts;
       this.input.clearEdgeTriggers();
       return;
@@ -1111,6 +1123,7 @@ export class GameEngine {
     }
     if (riverVoyage.isActive()) {
       this.setSprintHintVisible(false);
+      this.setBossClueVisible(false);
       this.input.syncDirectionalHold(ts);
       riverVoyage.update(dt, player, keys, this.time, combat, aerialCombo, elaraRescue, pigeonGuide);
       if (riverVoyage.consumeFinaleTrigger()) {
@@ -1726,8 +1739,148 @@ export class GameEngine {
 
     this.hud.sampleFps(ts, performance.now() - frameStartMs);
     this.hud.syncStatusAndToasts();
+    this.updateBossClueBox();
     this.updateSprintHint(dt, keys);
     this.tutorial?.checkTriggers(player, this.systems);
+  }
+
+  private mountBossClueBox(): void {
+    if (typeof document === 'undefined' || this.bossClueEl) return;
+    const el = document.createElement('div');
+    el.id = 'boss-clue-box';
+    const bottomPx = IS_PLAYER_MODE ? '18px' : '54px';
+    el.style.cssText = [
+      'position:fixed',
+      'left:50%',
+      `bottom:${bottomPx}`,
+      'transform:translateX(-50%) translateY(10px)',
+      'z-index:215',
+      'pointer-events:none',
+      'display:flex',
+      'flex-direction:column',
+      'align-items:center',
+      'gap:5px',
+      'max-width:min(680px, 92vw)',
+      'padding:8px 18px',
+      'border-radius:14px',
+      'background:rgba(8, 12, 24, 0.28)',
+      'border:1px solid rgba(255, 255, 255, 0.22)',
+      'box-shadow:0 6px 22px rgba(0, 0, 0, 0.22)',
+      'backdrop-filter:blur(5px)',
+      'color:rgba(246, 250, 255, 0.96)',
+      'text-shadow:0 1px 4px rgba(0, 0, 0, 0.82)',
+      'font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif',
+      'text-align:center',
+      'opacity:0',
+      'transition:opacity 0.25s ease, transform 0.25s ease, border-color 0.25s ease',
+    ].join(';');
+
+    const line = document.createElement('div');
+    line.style.cssText = 'font-size:12px;font-weight:700;letter-spacing:0.3px;line-height:1.35;';
+    const chips = document.createElement('div');
+    chips.style.cssText =
+      'display:flex;flex-wrap:wrap;justify-content:center;gap:8px;font-size:10.5px;font-weight:600;color:rgba(222,236,252,0.88);';
+    el.appendChild(line);
+    el.appendChild(chips);
+    document.body.appendChild(el);
+
+    this.bossClueEl = el;
+    this.bossClueLineEl = line;
+    this.bossClueChipsEl = chips;
+  }
+
+  private setBossClueVisible(show: boolean): void {
+    if (this.bossClueVisible === show) return;
+    this.bossClueVisible = show;
+    if (!this.bossClueEl) return;
+    this.bossClueEl.style.opacity = show ? '1' : '0';
+    this.bossClueEl.style.transform = show
+      ? 'translateX(-50%) translateY(0px)'
+      : 'translateX(-50%) translateY(10px)';
+  }
+
+  private updateBossClueBox(): void {
+    const boss = this.systems.bossFight as unknown as {
+      active?: boolean;
+      defeated?: boolean;
+      playerDead?: boolean;
+      state?: string;
+      guardCounterReady?: boolean;
+      unguardedTimer?: number;
+      isDialogueActive?: () => boolean;
+    };
+    const show = !!(
+      boss &&
+      boss.active &&
+      !boss.defeated &&
+      !boss.playerDead &&
+      !this.player.isDead &&
+      !(boss.isDialogueActive && boss.isDialogueActive())
+    );
+    if (!show) {
+      this.setBossClueVisible(false);
+      return;
+    }
+
+    const kbd = (txt: string, color = '#9ef0ff'): string =>
+      `<kbd style="display:inline-block;padding:1px 5px;margin:0 2px;border-radius:4px;background:rgba(255,255,255,0.12);border:1px solid ${color}88;color:${color};font-size:10px;font-weight:800;font-family:inherit;">${txt}</kbd>`;
+
+    const unguarded = boss.unguardedTimer || 0;
+    const superReady = (this.player.energy || 0) >= 60;
+    const unarmed = this.player.weapon !== 'dual-swords';
+
+    let key = 'default';
+    let borderCol = 'rgba(255, 255, 255, 0.24)';
+    let html = `⚔️ Kurogane blocks front ${kbd('F')} hits — Hold ${kbd('E', '#8ef8b8')} to Parry his strike, then counter with ${kbd('F', '#ffe28a')}!`;
+
+    if (boss.guardCounterReady) {
+      key = 'parry-ready';
+      borderCol = 'rgba(126, 255, 178, 0.62)';
+      html = `⚡ <span style="color:#9effc4;">PARRY OPEN!</span> Press ${kbd('F', '#9effc4')} NOW to counter &amp; break Kurogane's guard!`;
+    } else if (unguarded > 0.15) {
+      const sec = Math.ceil(unguarded);
+      key = `unguarded-${sec}`;
+      borderCol = 'rgba(132, 232, 255, 0.62)';
+      html = `🔥 <span style="color:#9ef0ff;">GUARD BROKEN (${sec}s)!</span> Unload ${kbd('F', '#ffe28a')} combos${superReady ? ` or ${kbd('G', '#ffb8f8')} Super` : ''} NOW!`;
+    } else if (boss.state === 'super_power') {
+      key = 'super-warn';
+      borderCol = 'rgba(255, 108, 138, 0.72)';
+      html = `⚠️ <span style="color:#ff94a8;">SEVERING GALE!</span> Hold ${kbd('E', '#ffd28a')} to Block or double-tap ${kbd('A', '#9ef0ff')}/${kbd('D', '#9ef0ff')} to Flip away!`;
+    } else if (boss.state === 'guard') {
+      key = 'boss-guard';
+      borderCol = 'rgba(255, 198, 112, 0.58)';
+      html = `🛡️ <span style="color:#ffd88a;">HE BLOCKED!</span> Don't spam front ${kbd('F')} — Parry with ${kbd('E', '#8ef8b8')} or jump behind his back!`;
+    } else if (unarmed) {
+      key = 'unarmed';
+      borderCol = 'rgba(255, 212, 128, 0.56)';
+      html = `🗡️ Press ${kbd('Q', '#ffe28a')} to equip Twin Swords for stronger Parries &amp; Counters!`;
+    } else if (superReady) {
+      key = 'super-ready';
+      borderCol = 'rgba(220, 148, 255, 0.58)';
+      html = `✨ <span style="color:#f0b4ff;">SUPER READY!</span> Press ${kbd('G', '#f0b4ff')} to pierce straight through Kurogane's guard!`;
+    }
+
+    const fullKey = `${key}|${unarmed ? 'u' : 's'}|${superReady ? 'g' : 'n'}`;
+    if (fullKey !== this.bossClueLastKey) {
+      this.bossClueLastKey = fullKey;
+      if (this.bossClueEl) this.bossClueEl.style.borderColor = borderCol;
+      if (this.bossClueLineEl) this.bossClueLineEl.innerHTML = html;
+      if (this.bossClueChipsEl) {
+        this.bossClueChipsEl.innerHTML = [
+          `<span>${kbd('E', '#8ef8b8')} Parry → ${kbd('F', '#ffe28a')} Break Guard</span>`,
+          `<span>•</span>`,
+          `<span>Jump / Flip behind back → ${kbd('F', '#ffe28a')} Unblockable</span>`,
+          `<span>•</span>`,
+          `<span>${kbd('F', '#ffe28a')}+${kbd('Space', '#9ef0ff')} Air Combo</span>`,
+          `<span>•</span>`,
+          `<span>${kbd('G', '#f0b4ff')} Guard-Break Super</span>`,
+        ].join('');
+      }
+    }
+
+    this.setBossClueVisible(true);
+    // Keep bottom-center clean by hiding sprint hint while boss tactics box is displayed
+    this.setSprintHintVisible(false);
   }
 
   private mountSprintHint(): void {
