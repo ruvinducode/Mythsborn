@@ -823,6 +823,7 @@ export class GameEngine {
     this.bossClueEl?.remove();
     this.bossClueEl = null;
     this.bossHintsBtnEl = null;
+    this.bossHintsPanelEl?.remove();
     this.bossHintsPanelEl = null;
     this.bossHintsLiveEl = null;
   }
@@ -1079,10 +1080,13 @@ export class GameEngine {
       this.chapterOneFinale.isPlaying() ||
       this.miraCutscene.isPlaying() ||
       this.tutorial?.isPaused() ||
-      this.weaponWheel?.isOpen()
+      this.weaponWheel?.isOpen() ||
+      this.bossHintsOpen
     ) {
       this.setSprintHintVisible(false);
-      this.setBossClueVisible(false);
+      if (!this.bossHintsOpen) {
+        this.setBossClueVisible(false);
+      }
       this.lastTime = ts;
       this.input.clearEdgeTriggers();
       return;
@@ -1758,21 +1762,19 @@ export class GameEngine {
       'top:112px',
       'z-index:225',
       'display:none',
-      'flex-direction:column',
-      'align-items:flex-end',
-      'gap:8px',
+      'align-items:center',
       'font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif',
       'user-select:none',
     ].join(';');
 
     const kbd = (txt: string, color = '#9ef0ff'): string =>
-      `<kbd style="display:inline-block;padding:1px 5px;margin:0 1px;border-radius:4px;background:rgba(255,255,255,0.14);border:1px solid ${color}88;color:${color};font-size:10px;font-weight:800;font-family:inherit;">${txt}</kbd>`;
+      `<kbd style="display:inline-block;padding:2px 7px;margin:0 2px;border-radius:5px;background:rgba(255,255,255,0.14);border:1px solid ${color}99;color:${color};font-size:12px;font-weight:800;font-family:inherit;">${txt}</kbd>`;
 
     // Sleek tiny transparent "Hints" icon button on the right edge
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.id = 'boss-hints-toggle-btn';
-    btn.title = 'Commander Kurogane Fight Hints';
+    btn.title = 'Commander Kurogane Fight Hints (Pauses Fight)';
     btn.style.cssText = [
       'display:inline-flex',
       'align-items:center',
@@ -1780,7 +1782,7 @@ export class GameEngine {
       'padding:6px 12px',
       'border-radius:999px',
       'background:rgba(8, 14, 28, 0.28)',
-      'border:1px solid rgba(255, 214, 130, 0.48)',
+      'border:1px solid rgba(255, 214, 130, 0.52)',
       'box-shadow:0 4px 16px rgba(0, 0, 0, 0.25)',
       'backdrop-filter:blur(5px)',
       'color:#fff4d4',
@@ -1796,49 +1798,67 @@ export class GameEngine {
       '<i class="bi bi-lightbulb-fill" style="color:#ffd86b;font-size:12px;" aria-hidden="true"></i>' +
       '<span>Hints</span>';
 
-    // Compact transparent glass bullet-point hints card (toggles open/close on click!)
-    const panel = document.createElement('div');
-    panel.id = 'boss-hints-panel';
-    panel.style.cssText = [
+    // Large, crystal-clear Centered Transparent Glass Modal (PAUSES the boss fight while open!)
+    const modal = document.createElement('div');
+    modal.id = 'boss-hints-modal';
+    modal.style.cssText = [
+      'position:fixed',
+      'inset:0',
+      'z-index:480',
       'display:none',
-      'width:min(295px, 84vw)',
-      'padding:12px 14px',
-      'border-radius:14px',
-      'background:rgba(8, 12, 24, 0.42)',
-      'border:1px solid rgba(255, 255, 255, 0.24)',
-      'box-shadow:0 10px 28px rgba(0, 0, 0, 0.36)',
-      'backdrop-filter:blur(8px)',
-      'color:rgba(244, 249, 255, 0.95)',
-      'text-shadow:0 1px 4px rgba(0, 0, 0, 0.85)',
-      'pointer-events:auto',
+      'align-items:center',
+      'justify-content:center',
+      'padding:24px',
+      'background:rgba(4, 7, 16, 0.54)',
+      'backdrop-filter:blur(6px)',
+      'font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif',
+      'user-select:none',
     ].join(';');
 
-    panel.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.16);">
-        <div style="display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;letter-spacing:0.4px;color:#ffe49a;">
-          <i class="bi bi-lightbulb-fill" aria-hidden="true"></i>
-          <span>HOW TO BEAT KUROGANE</span>
+    modal.innerHTML = `
+      <div id="boss-hints-card" style="width:min(600px, 92vw);padding:24px 28px;border-radius:20px;background:rgba(10, 16, 32, 0.72);border:1.5px solid rgba(255, 218, 142, 0.36);box-shadow:0 20px 60px rgba(0, 0, 0, 0.58);backdrop-filter:blur(12px);color:#f4f8ff;text-shadow:0 1px 4px rgba(0,0,0,0.75);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.16);">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span style="width:32px;height:32px;border-radius:10px;background:rgba(255,214,120,0.16);border:1px solid rgba(255,214,120,0.45);display:inline-flex;align-items:center;justify-content:center;color:#ffd86b;font-size:16px;">
+              <i class="bi bi-lightbulb-fill" aria-hidden="true"></i>
+            </span>
+            <div>
+              <div style="font-size:16px;font-weight:900;letter-spacing:0.6px;color:#ffe49a;">HOW TO BEAT COMMANDER KUROGANE</div>
+              <div style="font-size:11px;font-weight:700;letter-spacing:1.2px;color:#9ed8ff;text-transform:uppercase;margin-top:2px;">GAME PAUSED • BOSS BATTLE TACTICS</div>
+            </div>
+          </div>
+          <button id="boss-hints-close-btn" type="button" aria-label="Close hints" style="width:32px;height:32px;border-radius:999px;border:1px solid rgba(255,255,255,0.28);background:rgba(255,255,255,0.10);color:#ffffff;font-size:15px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">✕</button>
         </div>
-        <button id="boss-hints-close-btn" type="button" aria-label="Close hints" style="width:22px;height:22px;border-radius:999px;border:1px solid rgba(255,255,255,0.24);background:rgba(255,255,255,0.10);color:#ffffff;font-size:12px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">✕</button>
+
+        <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.5;color:rgba(238,246,255,0.96);">
+          <li><b>Don't spam front ${kbd('F', '#ffe28a')}:</b> Kurogane blocks <b>90%</b> of frontal strikes and immediately counterattacks!</li>
+          <li><b>Parry &amp; Counter (Best Method!):</b> Hold ${kbd('E', '#8ef8b8')} right as he swings to Parry — then press ${kbd('F', '#ffe28a')} immediately to <b>break his guard for 3 full seconds</b>!</li>
+          <li><b>Attack From Behind:</b> Jump over him or double-tap ${kbd('A')} / ${kbd('D')} to flip behind his back — strikes from behind are <b>100% unblockable</b>!</li>
+          <li><b>Air Guard-Breaker:</b> Press ${kbd('F', '#ffe28a')} + ${kbd('Space')} together for an aerial slash combo that pierces his guard.</li>
+          <li><b>Super Attack:</b> When Energy reaches <b>60+</b>, press ${kbd('G', '#f0b4ff')} to smash straight through his defense for heavy damage!</li>
+          <li><b>Equip Twin Swords:</b> Press ${kbd('Q', '#ffe28a')} to draw Twin Swords for faster combos &amp; stronger Parries.</li>
+          <li><b>Dodge Crimson Super:</b> When the sky turns dark red, hold ${kbd('E', '#8ef8b8')} to Guard or flip away from his Severing Gale!</li>
+        </ul>
+
+        <div id="boss-hints-live-status" style="margin-top:14px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);font-size:12.5px;font-weight:700;text-align:center;color:#cfeaff;"></div>
+
+        <div style="display:flex;justify-content:center;margin-top:16px;">
+          <button id="boss-hints-resume-btn" type="button" style="padding:10px 28px;border-radius:999px;border:1.5px solid rgba(154,238,255,0.68);background:linear-gradient(135deg, rgba(24,116,164,0.88), rgba(76,42,158,0.88));color:#ffffff;font-size:13px;font-weight:800;letter-spacing:1.1px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,0.35);">
+            ▶  RESUME FIGHT
+          </button>
+        </div>
       </div>
-      <ul style="margin:0;padding-left:16px;display:flex;flex-direction:column;gap:6px;font-size:11.5px;line-height:1.42;color:rgba(238,246,255,0.94);">
-        <li><b>Don't spam front ${kbd('F', '#ffe28a')}:</b> He blocks most frontal attacks &amp; counters.</li>
-        <li><b>Parry &amp; Counter (Best):</b> Hold ${kbd('E', '#8ef8b8')} to block his strike, then press ${kbd('F', '#ffe28a')} to break his guard for <b>3s</b>!</li>
-        <li><b>Hit From Behind:</b> Jump over or double-tap ${kbd('A')}/${kbd('D')} to flip behind his back — back attacks can't be blocked!</li>
-        <li><b>Air Guard-Breaker:</b> Press ${kbd('F', '#ffe28a')} + ${kbd('Space')} for an aerial combo.</li>
-        <li><b>Super Attack:</b> At <b>60+ Energy</b>, press ${kbd('G', '#f0b4ff')} to smash straight through his guard!</li>
-        <li><b>Twin Swords:</b> Press ${kbd('Q', '#ffe28a')} to draw swords for stronger parries.</li>
-        <li><b>Red Sky Super:</b> Hold ${kbd('E', '#8ef8b8')} or flip away when he charges his gale!</li>
-      </ul>
-      <div id="boss-hints-live-status" style="margin-top:9px;padding:5px 9px;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);font-size:11px;font-weight:700;text-align:center;color:#cfeaff;"></div>
     `;
 
     const setOpen = (open: boolean): void => {
+      if (this.bossHintsOpen === open) return;
       this.bossHintsOpen = open;
-      panel.style.display = open ? 'block' : 'none';
-      btn.style.background = open ? 'rgba(255, 214, 120, 0.24)' : 'rgba(8, 14, 28, 0.28)';
-      btn.style.borderColor = open ? 'rgba(255, 224, 148, 0.78)' : 'rgba(255, 214, 130, 0.48)';
-      // Blur button immediately so Space/Enter gameplay keys never re-trigger button click!
+      modal.style.display = open ? 'flex' : 'none';
+      btn.style.background = open ? 'rgba(255, 214, 120, 0.28)' : 'rgba(8, 14, 28, 0.28)';
+      btn.style.borderColor = open ? 'rgba(255, 224, 148, 0.85)' : 'rgba(255, 214, 130, 0.52)';
+      this.input.resetAll();
+      this.input.clearEdgeTriggers();
+      this.lastTime = performance.now();
       btn.blur();
     };
 
@@ -1847,20 +1867,38 @@ export class GameEngine {
       audioManager.playUiClick(false);
       setOpen(!this.bossHintsOpen);
     });
-    panel.querySelector('#boss-hints-close-btn')?.addEventListener('click', (e) => {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        audioManager.playUiClick(false);
+        setOpen(false);
+      }
+    });
+    modal.querySelector('#boss-hints-close-btn')?.addEventListener('click', (e) => {
       e.stopPropagation();
       audioManager.playUiClick(false);
       setOpen(false);
     });
+    modal.querySelector('#boss-hints-resume-btn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      audioManager.playUiClick(true);
+      setOpen(false);
+    });
+    window.addEventListener('keydown', (e) => {
+      if (this.bossHintsOpen && e.code === 'Escape') {
+        e.preventDefault();
+        audioManager.playUiClick(false);
+        setOpen(false);
+      }
+    });
 
     wrap.appendChild(btn);
-    wrap.appendChild(panel);
     document.body.appendChild(wrap);
+    document.body.appendChild(modal);
 
     this.bossClueEl = wrap;
     this.bossHintsBtnEl = btn;
-    this.bossHintsPanelEl = panel;
-    this.bossHintsLiveEl = panel.querySelector('#boss-hints-live-status');
+    this.bossHintsPanelEl = modal;
+    this.bossHintsLiveEl = modal.querySelector('#boss-hints-live-status');
   }
 
   private setBossClueVisible(show: boolean): void {
