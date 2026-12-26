@@ -61,7 +61,10 @@ export class InputManager {
   private readonly onBlurBound: () => void;
   private readonly onMouseDownBound: (e: MouseEvent) => void;
   private readonly onMouseUpBound: (e: MouseEvent) => void;
+  private readonly onTouchStartBound: () => void;
   private readonly onContextMenuBound: (e: MouseEvent) => void;
+  private lastTouchMs = -10000;
+  private dispatchingSyntheticKey = false;
 
   constructor(hooks: InputManagerHooks) {
     this.hooks = hooks;
@@ -70,6 +73,9 @@ export class InputManager {
     this.onBlurBound = () => this.resetAll();
     this.onMouseDownBound = (e) => this.handleMouseDown(e);
     this.onMouseUpBound = (e) => this.handleMouseUp(e);
+    this.onTouchStartBound = () => {
+      this.lastTouchMs = performance.now();
+    };
     this.onContextMenuBound = (e) => e.preventDefault();
   }
 
@@ -79,6 +85,7 @@ export class InputManager {
     window.addEventListener('blur', this.onBlurBound);
     window.addEventListener('mousedown', this.onMouseDownBound);
     window.addEventListener('mouseup', this.onMouseUpBound);
+    window.addEventListener('touchstart', this.onTouchStartBound, { passive: true });
     window.addEventListener('contextmenu', this.onContextMenuBound);
   }
 
@@ -88,6 +95,7 @@ export class InputManager {
     window.removeEventListener('blur', this.onBlurBound);
     window.removeEventListener('mousedown', this.onMouseDownBound);
     window.removeEventListener('mouseup', this.onMouseUpBound);
+    window.removeEventListener('touchstart', this.onTouchStartBound);
     window.removeEventListener('contextmenu', this.onContextMenuBound);
   }
 
@@ -137,6 +145,78 @@ export class InputManager {
     this.keys.fightHeld = false;
   }
 
+  // --- Mobile Multi-Touch Injection API ---
+  public setTouchMove(left: boolean, right: boolean, up: boolean, down: boolean, sprint: boolean): void {
+    this.dirInput.left.down = false;
+    this.dirInput.left.heldMove = false;
+    this.dirInput.right.down = false;
+    this.dirInput.right.heldMove = false;
+    this.keys.left = left;
+    this.keys.right = right;
+    this.keys.up = up;
+    this.keys.down = down;
+    this.keys.shift = sprint;
+  }
+
+  public triggerTouchFlip(dir: -1 | 1): void {
+    if (this.hooks.isFlipBlocked() || this.hooks.isInstantSteerMode()) return;
+    this.keys.dodgeDir = dir;
+    this.keys.dodgeFacing = this.hooks.getPlayerFacing() || 1;
+  }
+
+  public setTouchJump(down: boolean): void {
+    if (down && !this.keys.jumpHeld) {
+      this.keys.jumpPressed = true;
+    }
+    this.keys.jumpHeld = down;
+  }
+
+  public setTouchFight(down: boolean): void {
+    if (down && !this.keys.fightHeld) {
+      this.keys.fightPressed = true;
+    }
+    this.keys.fightHeld = down;
+  }
+
+  public setTouchInteract(down: boolean): void {
+    const rising = down && !this.keys.interact;
+    this.keys.interact = down;
+    if (rising) {
+      this.dispatchSyntheticKey('KeyE', 'e');
+    }
+  }
+
+  public triggerTouchAdvanceDialogue(): void {
+    this.dispatchSyntheticKey('KeyE', 'e');
+  }
+
+  private dispatchSyntheticKey(code: string, key: string): void {
+    if (typeof window === 'undefined') return;
+    this.dispatchingSyntheticKey = true;
+    try {
+      window.dispatchEvent(new KeyboardEvent('keydown', { code, key, bubbles: true }));
+    } finally {
+      this.dispatchingSyntheticKey = false;
+    }
+  }
+
+  public triggerTouchSuper(): void {
+    this.keys.aerialPressed = true;
+  }
+
+  public triggerTouchRide(): void {
+    this.keys.ridePressed = true;
+  }
+
+  public triggerTouchWeapon(): void {
+    if (this.hooks.onToggleWeaponWheel) {
+      this.hooks.onToggleWeaponWheel();
+    } else {
+      const next: WeaponMode = this.hooks.getPlayerWeapon() === 'dual-swords' ? 'unarmed' : 'dual-swords';
+      this.hooks.onEquipWeapon(next, true);
+    }
+  }
+
   private handleDirDown(side: 'left' | 'right', code: string): void {
     const st = this.dirInput[side];
     const wasDown = st.down;
@@ -178,6 +258,7 @@ export class InputManager {
   }
 
   private handleKeyDown(e: KeyboardEvent): void {
+    if (this.dispatchingSyntheticKey) return;
     audioManager.unlock();
     const c = e.code;
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(c)) {
@@ -257,6 +338,8 @@ export class InputManager {
 
   private handleMouseDown(e: MouseEvent): void {
     audioManager.unlock();
+    // Ignore browser-synthesized mouse events triggered right after touch taps on mobile
+    if (performance.now() - this.lastTouchMs < 650) return;
     const target = e.target as HTMLElement | null;
     if (
       target?.closest &&
@@ -265,9 +348,18 @@ export class InputManager {
         target.closest('#sound-toggle-btn') ||
         target.closest('#gpu-water-toggle-btn') ||
         target.closest('#reunion-dialogue') ||
+        target.closest('#pigeon-intro-dialogue') ||
         target.closest('#player-hud-root') ||
         target.closest('#p-fight-guide-overlay') ||
-        target.closest('#p-weapon-wheel-overlay'))
+        target.closest('#p-weapon-wheel-overlay') ||
+        target.closest('#mobile-touch-controls') ||
+        target.closest('#mobile-dialogue-next-btn') ||
+        target.closest('#mobile-rotate-overlay') ||
+        target.closest('#boss-hints-wrap') ||
+        target.closest('#boss-hints-modal') ||
+        target.closest('#chapter1-finale-overlay') ||
+        target.closest('#sprint-hint-pill') ||
+        target.closest('#mission-fail-overlay'))
     ) {
       return;
     }
@@ -280,6 +372,7 @@ export class InputManager {
   }
 
   private handleMouseUp(e: MouseEvent): void {
+    if (performance.now() - this.lastTouchMs < 650) return;
     if (e.button === 0) {
       this.keys.fightHeld = false;
     }

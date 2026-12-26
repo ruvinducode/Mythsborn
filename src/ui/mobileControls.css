@@ -1,0 +1,520 @@
+/* ============================================================================
+   MYTHSBORN — FULL MOBILE RESPONSIVE LAYOUT & MULTI-TOUCH GAMEPAD UI
+   Zero impact on non-touch desktop screens! Activates seamlessly on phones,
+   tablets, touch screens, or `?mobile=1` preview mode.
+   ============================================================================ */
+
+html,
+body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+body.is-touch-device {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body.is-touch-device .legend-bar,
+body.is-touch-device #sprint-hint-pill {
+  display: none !important;
+}
+
+/* ============================================================================
+   1. SLEEK PORTRAIT ROTATION HELPER (Shows on vertical mobile phones only)
+   ============================================================================ */
+#mobile-rotate-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(5, 8, 18, 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #f4f8ff;
+  text-align: center;
+}
+
+.mro-card {
+  max-width: 320px;
+  padding: 24px 22px;
+  border-radius: 20px;
+  background: rgba(14, 22, 42, 0.72);
+  border: 1.5px solid rgba(255, 214, 140, 0.36);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+}
+
+.mro-icon {
+  font-size: 40px;
+  color: #ffd87a;
+  display: inline-block;
+  margin-bottom: 10px;
+  animation: mroTilt 1.8s ease-in-out infinite;
+}
+
+@keyframes mroTilt {
+  0%, 100% { transform: rotate(0deg); }
+  45%, 65% { transform: rotate(-90deg); }
+}
+
+.mro-title {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #ffe7a8;
+  margin-bottom: 8px;
+}
+
+.mro-sub {
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(226, 238, 255, 0.88);
+  margin-bottom: 16px;
+}
+
+.mro-bypass-btn {
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.10);
+  color: #e4f2ff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 640px) {
+  body.is-touch-device:not(.mobile-portrait-ok) #mobile-rotate-overlay {
+    display: flex;
+  }
+}
+
+/* ============================================================================
+   2. MULTI-TOUCH TRANSPARENT GLASS GAMEPAD (#mobile-touch-controls)
+   ============================================================================ */
+#mobile-touch-controls {
+  position: fixed;
+  inset: 0;
+  z-index: 240;
+  pointer-events: none;
+  display: none;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+#mobile-touch-controls.active {
+  display: block;
+}
+
+/* LEFT THUMB ZONE — Virtual Analog Joystick + Quick Flip Button */
+.mtc-left-zone {
+  position: fixed;
+  left: calc(18px + env(safe-area-inset-left, 0px));
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.mtc-joy-zone {
+  position: relative;
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(12, 20, 38, 0.24) 0%, rgba(12, 20, 38, 0.42) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.28), 0 6px 20px rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  pointer-events: auto;
+  touch-action: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.mtc-joy-zone.is-sprinting {
+  border-color: rgba(122, 232, 255, 0.78);
+  box-shadow: inset 0 0 22px rgba(96, 220, 255, 0.22), 0 0 18px rgba(96, 220, 255, 0.35);
+}
+
+.mtc-joy-arrows {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: rgba(255, 255, 255, 0.34);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.mtc-joy-arrows span {
+  position: absolute;
+}
+.mtc-joy-arrows .ja-u { top: 6px; left: 50%; transform: translateX(-50%); }
+.mtc-joy-arrows .ja-d { bottom: 6px; left: 50%; transform: translateX(-50%); }
+.mtc-joy-arrows .ja-l { left: 8px; top: 50%; transform: translateY(-50%); }
+.mtc-joy-arrows .ja-r { right: 8px; top: 50%; transform: translateY(-50%); }
+
+.mtc-joy-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 50px;
+  height: 50px;
+  margin-left: -25px;
+  margin-top: -25px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.56), rgba(140, 206, 245, 0.34) 60%, rgba(22, 36, 62, 0.55));
+  border: 1.5px solid rgba(255, 255, 255, 0.58);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.mtc-joy-zone.is-sprinting .mtc-joy-knob {
+  border-color: #9bf2ff;
+  box-shadow: 0 0 14px rgba(126, 236, 255, 0.65);
+}
+
+.mtc-sprint-badge {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  color: rgba(162, 238, 255, 0.95);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+  white-space: nowrap;
+}
+
+.mtc-joy-zone.is-sprinting .mtc-sprint-badge {
+  opacity: 1;
+}
+
+/* RIGHT THUMB ZONE — Ergonomic Curved Action Arc */
+.mtc-right-zone {
+  position: fixed;
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  width: 204px;
+  height: 186px;
+  pointer-events: none;
+}
+
+.mtc-btn {
+  position: absolute;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border-radius: 50%;
+  background: rgba(10, 18, 36, 0.36);
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  color: #f4f9ff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  pointer-events: auto;
+  touch-action: none;
+  cursor: pointer;
+  transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
+}
+
+.mtc-btn i {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.mtc-btn span {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.mtc-btn.pressed {
+  transform: scale(0.90);
+  background: rgba(130, 224, 255, 0.32);
+  border-color: rgba(176, 240, 255, 0.85);
+}
+
+/* Quick Flip Button above Joystick */
+.mtc-btn-flip {
+  position: relative;
+  width: 72px;
+  height: 30px;
+  border-radius: 999px;
+  flex-direction: row;
+  gap: 5px;
+  border-color: rgba(154, 232, 255, 0.45);
+}
+.mtc-btn-flip i { font-size: 12px; color: #96ecff; }
+.mtc-btn-flip span { font-size: 10px; }
+
+/* Primary Attack (Big Bottom-Right Center) */
+.mtc-btn-atk {
+  right: 10px;
+  bottom: 12px;
+  width: 72px;
+  height: 72px;
+  border-color: rgba(255, 198, 118, 0.65);
+  background: radial-gradient(circle, rgba(168, 52, 68, 0.36), rgba(14, 20, 38, 0.44));
+}
+.mtc-btn-atk i { font-size: 22px; color: #ffe094; }
+.mtc-btn-atk span { font-size: 10px; color: #ffe7ad; }
+.mtc-btn-atk.pressed {
+  background: rgba(255, 148, 92, 0.46);
+  border-color: #ffe49a;
+}
+
+/* Jump (Upper-Right above Attack) */
+.mtc-btn-jump {
+  right: 8px;
+  bottom: 98px;
+  width: 58px;
+  height: 58px;
+  border-color: rgba(146, 232, 255, 0.56);
+}
+.mtc-btn-jump i { font-size: 19px; color: #9cf2ff; }
+
+/* Guard / Interact [E] (Left of Attack) */
+.mtc-btn-guard {
+  right: 94px;
+  bottom: 18px;
+  width: 60px;
+  height: 60px;
+  border-color: rgba(138, 248, 184, 0.56);
+}
+.mtc-btn-guard i { font-size: 18px; color: #9effc4; }
+.mtc-btn-guard.pressed {
+  background: rgba(94, 238, 162, 0.38);
+  border-color: #a6ffd0;
+}
+
+/* Super [G] (Upper-Left of Attack) */
+.mtc-btn-super {
+  right: 84px;
+  bottom: 88px;
+  width: 54px;
+  height: 54px;
+  border-color: rgba(226, 152, 255, 0.48);
+  opacity: 0.72;
+}
+.mtc-btn-super i { font-size: 17px; color: #eeb8ff; }
+.mtc-btn-super.ready {
+  opacity: 1;
+  border-color: rgba(240, 168, 255, 0.92);
+  background: radial-gradient(circle, rgba(168, 66, 245, 0.42), rgba(20, 14, 42, 0.48));
+  box-shadow: 0 0 18px rgba(212, 118, 255, 0.55);
+}
+
+/* Weapon Switch [Q] (Compact Top-Left pill of Right Arc) */
+.mtc-btn-weapon {
+  right: 146px;
+  bottom: 68px;
+  width: 44px;
+  height: 44px;
+  border-color: rgba(255, 214, 138, 0.45);
+}
+.mtc-btn-weapon i { font-size: 14px; color: #ffd988; }
+.mtc-btn-weapon span { font-size: 8px; }
+
+/* Contextual Boat Ride [R] pill (only visible when standing on boat deck!) */
+.mtc-btn-ride {
+  right: 144px;
+  bottom: 16px;
+  width: 52px;
+  height: 44px;
+  border-radius: 14px;
+  border-color: rgba(142, 232, 255, 0.72);
+  background: rgba(16, 62, 98, 0.52);
+  display: none;
+}
+.mtc-btn-ride.visible {
+  display: inline-flex;
+}
+
+/* Floating Tap-to-Continue pill for Canvas-drawn boss/lieutenant dialogues */
+#mobile-dialogue-next-btn {
+  position: fixed;
+  right: calc(20px + env(safe-area-inset-right, 0px));
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 320;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(154, 232, 255, 0.72);
+  background: rgba(10, 16, 32, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #eef8ff;
+  font: 800 12px/1 'Outfit', system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  touch-action: manipulation;
+  cursor: pointer;
+}
+#mobile-dialogue-next-btn.visible {
+  display: inline-flex;
+}
+#mobile-dialogue-next-btn:active {
+  transform: scale(0.94);
+  background: rgba(94, 214, 255, 0.35);
+}
+
+/* ============================================================================
+   3. FULL MOBILE RESPONSIVE HUD, MENU & MODAL ADAPTATIONS
+   ============================================================================ */
+@media (max-width: 960px), (max-height: 540px) {
+  /* Player Mode HUD — compact & safe-area aligned so nothing overlaps on phone screens! */
+  body[data-game-mode="player"] .p-hud-topleft {
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    left: calc(10px + env(safe-area-inset-left, 0px));
+    transform: scale(0.76);
+    transform-origin: top left;
+  }
+
+  body[data-game-mode="player"] .p-hud-topright {
+    top: calc(8px + env(safe-area-inset-top, 0px)) !important;
+    right: calc(10px + env(safe-area-inset-right, 0px)) !important;
+    transform: scale(0.80);
+    transform-origin: top right;
+  }
+
+  body[data-game-mode="player"] #mission-timer-pill {
+    top: calc(44px + env(safe-area-inset-top, 0px)) !important;
+    right: calc(10px + env(safe-area-inset-right, 0px)) !important;
+    transform: scale(0.78);
+    transform-origin: top right;
+  }
+
+  body[data-game-mode="player"] #combo-badge {
+    top: calc(84px + env(safe-area-inset-top, 0px)) !important;
+    left: calc(10px + env(safe-area-inset-left, 0px)) !important;
+    transform: scale(0.80);
+    transform-origin: top left;
+  }
+
+  /* Boss Health HUD & Right-Side Hints Button on compact mobile landscape */
+  #boss-health-hud {
+    top: calc(8px + env(safe-area-inset-top, 0px)) !important;
+    transform: translateX(-50%) scale(0.74) !important;
+    transform-origin: top center !important;
+  }
+
+  #boss-hints-wrap {
+    top: calc(78px + env(safe-area-inset-top, 0px)) !important;
+    right: calc(10px + env(safe-area-inset-right, 0px)) !important;
+  }
+
+  #boss-hints-card {
+    max-height: 86vh;
+    overflow-y: auto;
+    padding: 16px 18px !important;
+  }
+
+  /* Compact Dev Mode Top HUD when tested on narrow viewports */
+  .top-hud {
+    transform: scale(0.78);
+    transform-origin: top center;
+  }
+
+  .journey-hud {
+    max-width: 96vw;
+    overflow-x: auto;
+    white-space: nowrap;
+    padding: 4px 8px !important;
+  }
+
+  /* Dialogues & Toast Banners fit cleanly above mobile touch controls */
+  #reunion-dialogue,
+  #pigeon-intro-dialogue {
+    max-width: min(560px, 88vw) !important;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 10px 16px !important;
+  }
+
+  #hazard-toast {
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+    font-size: 11px !important;
+    max-width: 78vw;
+  }
+
+  /* Launch Menu — tap-friendly scaling on phones */
+  .lf-menu-column {
+    width: clamp(190px, 34%, 280px) !important;
+    top: 48% !important;
+    padding: 8px 10px !important;
+  }
+
+  .lf-btn {
+    padding: 8px 12px !important;
+    font-size: 12px !important;
+  }
+
+  /* Scale joystick & right buttons slightly tighter on very short phones (height <= 420px) */
+  .mtc-joy-zone {
+    width: 110px;
+    height: 110px;
+  }
+  .mtc-joy-knob {
+    width: 44px;
+    height: 44px;
+    margin-left: -22px;
+    margin-top: -22px;
+  }
+  .mtc-right-zone {
+    width: 188px;
+    height: 170px;
+  }
+  .mtc-btn-atk {
+    width: 66px;
+    height: 66px;
+  }
+  .mtc-btn-jump {
+    width: 52px;
+    height: 52px;
+    bottom: 90px;
+  }
+  .mtc-btn-guard {
+    width: 54px;
+    height: 54px;
+    right: 86px;
+  }
+  .mtc-btn-super {
+    width: 48px;
+    height: 48px;
+    right: 78px;
+    bottom: 82px;
+  }
+  .mtc-btn-weapon {
+    width: 40px;
+    height: 40px;
+    right: 136px;
+    bottom: 62px;
+  }
+}
+
+/* Chapter 1 Finale End Card scrollability on short mobile landscape screens */
+#chapter1-finale-overlay > div:last-child {
+  overflow-y: auto;
+}

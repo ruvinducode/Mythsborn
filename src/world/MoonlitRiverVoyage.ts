@@ -483,6 +483,10 @@ export class MoonlitRiverVoyage {
     }
   }
 
+  public isKaelRidingBoat(): boolean {
+    return this.kaelRidingBoat;
+  }
+
   public getObjectiveText(): string {
     if (this.failReason) return 'VOYAGE FAILED • PRESS [E] TO RETRY';
     if (this.arrived) return 'VILLAGE HARBOR REACHED! • [E] REPLAY';

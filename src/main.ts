@@ -2,6 +2,7 @@ import 'bootstrap-icons/font/bootstrap-icons.css';
 import '@ui/styles.css';
 import '@ui/playerHud.css';
 import '@ui/launchMenu.css';
+import '@ui/mobileControls.css';
 import '@systems/registerModules';
 import { IS_PLAYER_MODE, applyRuntimeModeToDocument } from '@config/runtimeMode';
 import { GameEngine } from '@core/GameEngine';

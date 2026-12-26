@@ -18,6 +18,7 @@ import { KuroganeEscapeCutscene, type KuroganeEscapeDirectorFrame } from '@ui/Ku
 import { KuroganeIntroCutscene, type KuroganeIntroDirectorFrame } from '@ui/KuroganeIntroCutscene';
 import { LieutenantDuelCutscene, type LieutenantDuelDirectorFrame } from '@ui/LieutenantDuelCutscene';
 import { MiraKeyCutscene, type MiraCutsceneDirectorFrame } from '@ui/MiraKeyCutscene';
+import { MobileTouchControls } from '@ui/MobileTouchControls';
 import { PagodaBeckonCutscene, type PagodaBeckonDirectorFrame } from '@ui/PagodaBeckonCutscene';
 import { PlayerTutorialController } from '@ui/PlayerTutorialController';
 import { WeaponWheel } from '@ui/WeaponWheel';
@@ -64,6 +65,7 @@ export class GameEngine {
   private readonly tutorial: PlayerTutorialController | null;
   private readonly weaponWheel: WeaponWheel | null;
   private readonly input: InputManager;
+  private readonly mobileControls: MobileTouchControls;
 
   private readonly camera: CameraState = { x: 0, y: 0, prevX: 0 };
   private lastSafeX: number;
@@ -417,6 +419,7 @@ export class GameEngine {
       onToggleWeaponWheel: IS_PLAYER_MODE ? () => this.weaponWheel?.toggle() : undefined,
       onEquipWeapon: (mode, showDrawer) => this.hud.equipWeapon(mode, showDrawer),
     });
+    this.mobileControls = new MobileTouchControls(this.input);
   }
 
   public start(resumeSave: CheckpointData | null = null): void {
@@ -460,6 +463,7 @@ export class GameEngine {
     this.mountSprintHint();
     this.mountBossClueBox();
     this.input.mount();
+    this.mobileControls.mount();
     void this.gpuWater.init();
 
     // Persist an initial save snapshot once gameplay begins in Player Mode so returning users get Resume Game
@@ -1090,6 +1094,13 @@ export class GameEngine {
       if (!this.bossHintsOpen) {
         this.setBossClueVisible(false);
       }
+      this.mobileControls.sync({
+        hidden: true,
+        energy: this.player.energy,
+        inRiverVoyage: false,
+        isRidingBoat: false,
+        facing: this.player.facing,
+      });
       this.lastTime = ts;
       this.input.clearEdgeTriggers();
       return;
@@ -1198,6 +1209,13 @@ export class GameEngine {
 
       this.hud.sampleFps(ts, performance.now() - frameStartMs);
       this.hud.syncStatusAndToasts();
+      this.mobileControls.sync({
+        hidden: false,
+        energy: player.energy,
+        inRiverVoyage: true,
+        isRidingBoat: riverVoyage.isKaelRidingBoat(),
+        facing: player.facing,
+      });
       return;
     }
 
@@ -1751,6 +1769,25 @@ export class GameEngine {
     this.hud.syncStatusAndToasts();
     this.updateBossClueBox();
     this.updateSprintHint(dt, keys);
+    this.mobileControls.sync({
+      hidden:
+        player.isDead ||
+        pigeonGuide.isBlockingControls() ||
+        elaraRescue.isDialogueActive() ||
+        bossFight.isDialogueActive() ||
+        shadowLieutenant.isDialogueActive(),
+      energy: player.energy,
+      inRiverVoyage: false,
+      isRidingBoat: false,
+      facing: player.facing,
+      canvasDialogueActive:
+        bossFight.isDialogueActive() || shadowLieutenant.isDialogueActive(),
+      hasInteractPrompt:
+        elaraRescue.isNearRescue(player) ||
+        !!(typeof bossFight.canInteract === 'function' && bossFight.canInteract(player)) ||
+        !!(typeof shadowLieutenant.canInteract === 'function' && shadowLieutenant.canInteract(player)) ||
+        !!moonlitCliff.ferryPromptActive,
+    });
     this.tutorial?.checkTriggers(player, this.systems);
   }
 
