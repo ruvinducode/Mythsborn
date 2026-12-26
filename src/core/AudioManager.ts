@@ -34,6 +34,14 @@ export class AudioManager {
     this.instance?.playLand(surface, velocityY);
   }
 
+  public playWaterPlunge(intensity = 1.0): void {
+    this.instance?.playWaterPlunge?.(intensity);
+  }
+
+  public playOarRow(power = 1.0): void {
+    this.instance?.playOarRow?.(power);
+  }
+
   public playFootstep(surface: string, running: boolean, crouching = false): void {
     this.instance?.playFootstep(surface, running, crouching);
   }

@@ -497,7 +497,9 @@
     playLand(surface, impactSpeed) {
       if (!this._canPlay('land', 0.09)) return;
       const intensity = clamp((impactSpeed || 350) / 650, 0.35, 1.15);
-      if (surface === 'wood') {
+      if (surface === 'water') {
+        this.playWaterPlunge(intensity);
+      } else if (surface === 'wood') {
         this._tone({ type: 'triangle', freqStart: 145, freqEnd: 56, dur: 0.12, gain: 0.24 * intensity });
         this._noiseBurst({ freqStart: 780, freqEnd: 240, dur: 0.08, gain: 0.14 * intensity });
       } else if (surface === 'stone') {
@@ -507,6 +509,35 @@
         this._tone({ type: 'sine', freqStart: 105, freqEnd: 42, dur: 0.11, gain: 0.21 * intensity });
         this._noiseBurst({ pink: true, freqStart: 950, freqEnd: 260, dur: 0.10, gain: 0.16 * intensity });
       }
+    }
+
+    playWaterPlunge(intensity) {
+      if (!this._canPlay('waterPlunge', 0.07)) return;
+      const v = clamp(intensity || 1.0, 0.45, 1.35);
+      const pitch = 0.92 + Math.random() * 0.16;
+      // 1. Deep hydrodynamic "ker-plunk" body-entry thump breaking river surface tension
+      this._tone({ type: 'sine', freqStart: 175 * pitch, freqEnd: 48, dur: 0.19, gain: 0.28 * v });
+      // 2. Heavy foaming splash burst + cascading whitewater plume
+      this._noiseBurst({ pink: true, freqStart: 1650 * pitch, freqEnd: 380, dur: 0.46, gain: 0.34 * v, Q: 0.65 });
+      this._noiseBurst({ freqStart: 2800 * pitch, freqEnd: 740, dur: 0.32, delay: 0.03, gain: 0.20 * v, Q: 0.9 });
+      // 3. Underwater rising bubble gurgle + staggered sparkling surface droplet pops
+      this._tone({ type: 'sine', freqStart: 210 * pitch, freqEnd: 480 * pitch, dur: 0.22, delay: 0.09, gain: 0.09 * v });
+      this._noiseBurst({ freqStart: 2400 * pitch, freqEnd: 920, dur: 0.14, delay: 0.14, gain: 0.12 * v, Q: 1.6 });
+      this._noiseBurst({ freqStart: 3100 * pitch, freqEnd: 1150, dur: 0.12, delay: 0.24, gain: 0.08 * v, Q: 1.8 });
+    }
+
+    playOarRow(power) {
+      if (!this._canPlay('oarRow', 0.26)) return;
+      const p = clamp(power || 1.0, 0.55, 1.45);
+      const pitch = 0.93 + Math.random() * 0.14;
+      // 1. Gentle wooden oarlock creak & blade water-entry plop
+      this._tone({ type: 'triangle', freqStart: 195 * pitch, freqEnd: 108 * pitch, dur: 0.065, gain: 0.09 * p });
+      this._tone({ type: 'sine', freqStart: 320 * pitch, freqEnd: 165 * pitch, dur: 0.075, delay: 0.015, gain: 0.10 * p });
+      // 2. Smooth sweeping river-water pull ("shhh-woosh") as the oar blade drives the ferry forward
+      this._noiseBurst({ pink: true, freqStart: 420 * pitch, freqEnd: 1080 * pitch, dur: 0.16, delay: 0.02, gain: 0.16 * p, Q: 0.95 });
+      this._noiseBurst({ pink: true, freqStart: 960 * pitch, freqEnd: 340 * pitch, dur: 0.24, delay: 0.13, gain: 0.14 * p, Q: 0.85 });
+      // 3. Delicate trailing water droplets trickling off the lifted wooden oar blade
+      this._noiseBurst({ freqStart: 2450 * pitch, freqEnd: 1200 * pitch, dur: 0.11, delay: 0.26, gain: 0.055 * p, Q: 2.0 });
     }
 
     playCrouch() {

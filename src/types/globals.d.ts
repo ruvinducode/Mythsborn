@@ -54,6 +54,8 @@ export interface SakuraSoundSystemInstance {
   setCutsceneDucking?(ducked: boolean): void;
   playJump(): void;
   playLand(surface: SurfaceType | string, velocityY: number): void;
+  playWaterPlunge?(intensity?: number): void;
+  playOarRow?(power?: number): void;
   playFootstep(surface: SurfaceType | string, running: boolean, crouching?: boolean): void;
   playPlayerHurt(heavy?: boolean): void;
   playAreaDiscovery(): void;

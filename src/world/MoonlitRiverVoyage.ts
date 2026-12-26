@@ -1252,6 +1252,7 @@ export class MoonlitRiverVoyage {
         const bx = this.getBoatCenterX();
         const splashX = bx + clamp(this.kaelRelX - 24, -64, 34);
         this.spawnParticles(splashX, VOYAGE_WATER_Y + 4, 6, '#e8fbff', '#8ad6f5', 'spray');
+        audioManager.playOarRow(this.rowPower);
       }
       this.prevOarDip = oarDipped;
     }
@@ -1899,7 +1900,7 @@ export class MoonlitRiverVoyage {
         maxLife: 0.54 + r * 0.16,
       });
     }
-    audioManager.playLand('water', 440);
+    audioManager.playWaterPlunge(1.12);
   }
 
   /**
