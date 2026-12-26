@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mythsborn — Sakura World (2D Side-Scrolling Anime Action)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+
+<body>
+
+  <header class="top-hud">
+    <div class="status-pill">
+      <span class="status-dot"></span>
+      <span id="area-label">AREA 1 • SAKURA GRASSLAND</span>
+      <span id="pos-readout" class="state-tag">20m / 2120m</span>
+      <span id="action-state" class="state-tag">IDLE</span>
+      <span id="fps-readout" class="state-tag">-- FPS</span>
+    </div>
+    <div class="hp-pill" aria-label="Player Health and Energy">
+      <span class="hp-label">HP</span>
+      <div class="hp-track">
+        <div id="hp-fill"></div>
+      </div>
+      <span id="hp-text">200 / 200</span>
+      <span class="en-sep"></span>
+      <span class="en-label">EN</span>
+      <div class="en-track">
+        <div id="en-fill"></div>
+      </div>
+      <span id="en-text">100 / 100</span>
+    </div>
+    <div class="legend-bar">
+      <span>Hold <kbd>A</kbd>/<kbd>D</kbd> or <kbd>←</kbd>/<kbd>→</kbd> Move</span>
+      <span>Tap <kbd>A</kbd>/<kbd>D</kbd> or <kbd>←</kbd>/<kbd>→</kbd> Flip Jump</span>
+      <span><kbd>Shift</kbd> Run</span>
+      <span><kbd>W</kbd>/<kbd>↑</kbd>/<kbd>Space</kbd> Jump</span>
+      <span><kbd>S</kbd>/<kbd>↓</kbd> Duck</span>
+      <span><kbd>F</kbd> Fight</span>
+      <span><kbd>E</kbd> Guard</span>
+      <span><kbd>G</kbd> Super</span>
+      <span><kbd>Q</kbd> Weapons</span>
+      <button type="button" id="sound-toggle-btn" title="Toggle Sound (M)"
+        style="margin-left:4px;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,220,232,0.28);background:rgba(255,255,255,0.08);color:#fff2f6;font:700 10.5px inherit;cursor:pointer;pointer-events:auto;">🔊
+        SFX (M)</button>
+      <button type="button" id="gpu-water-toggle-btn" title="Toggle PixiJS WebGL Anime Water Shader (V)"
+        style="margin-left:2px;padding:3px 9px;border-radius:999px;border:1px solid rgba(114,228,245,0.42);background:rgba(72,229,245,0.14);color:#dffbff;font:700 10.5px inherit;cursor:pointer;pointer-events:auto;">✨
+        GPU Water (V)</button>
+    </div>
+  </header>
+
+  <div id="combo-badge" aria-live="polite">
+    <span id="combo-count">0</span>
+    <span id="combo-label">HITS!</span>
+  </div>
+
+  <!-- Kiki Rescue Countdown Timer Pill -->
+  <div id="mission-timer-pill" data-urgency="normal" aria-live="polite">
+    <span>🦜</span>
+    <span id="mission-timer-clock">03:30</span>
+    <span id="mission-timer-goal">FOLLOW KIKI</span>
+  </div>
+
+  <main class="viewport" aria-label="Sakura Ground Foundation 2D Side-Scroller">
+    <div id="stage-scaler">
+      <canvas id="world-canvas"></canvas>
+      <canvas id="gpu-water-canvas" aria-hidden="true"></canvas>
+
+      <!-- Existing Kael Character SVG Rig (Unmodified) -->
+      <svg id="character-svg-layer" viewBox="0 0 1280 720" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <clipPath id="kael-left-eye-clip">
+            <path d="M 4.0,-266.2 Q 12.4,-272.8 20.4,-266.8 Q 12.4,-260.6 4.0,-266.2 Z" />
+          </clipPath>
+          <clipPath id="kael-right-eye-clip">
+            <path d="M 31.0,-266.6 Q 36.6,-272.4 41.6,-267.2 Q 36.5,-261.2 31.0,-266.6 Z" />
+          </clipPath>
+          <clipPath id="elara-left-eye-clip">
+            <path d="M -4.5,-286.0 Q 4.0,-293.0 12.8,-286.4 Q 4.2,-280.0 -4.5,-286.0 Z" />
+          </clipPath>
+          <clipPath id="elara-right-eye-clip">
+            <path d="M 24.2,-286.4 Q 31.2,-292.8 37.8,-286.8 Q 31.0,-280.5 24.2,-286.4 Z" />
+          </clipPath>
+        </defs>
+
+        <!-- High-Detail Articulated Bandit Enemies SVG Layer (Sky Highland Bridge Ambush) -->
+        <g id="bandits-svg-layer"></g>
+
+        <!-- Captive / Rescued Elara Canonical SVG Rig (Bandit Bridge Giant Sakura Tree) -->
+        <g id="elara-rescue-layer"></g>
+
+        <g id="kael-rig">
+          <g transform="scale(0.32, 0.32)">
+            <g id="kael-body">
+              <g id="kael-katana-back">
+                <line x1="-14" y1="-144" x2="-112" y2="-58" stroke="#10161c" stroke-width="11" stroke-linecap="round" />
+                <line x1="-18" y1="-144" x2="-108" y2="-64" stroke="#24303b" stroke-width="1.7"
+                  stroke-linecap="round" />
+                <line x1="-53" y1="-115" x2="-106" y2="-138" stroke="#10161c" stroke-width="9.5"
+                  stroke-linecap="round" />
+                <ellipse cx="-49" cy="-113" rx="5.5" ry="11.5" transform="rotate(24 -49 -113)" fill="#1d242c"
+                  stroke="#0b0f14" stroke-width="1.5" />
+              </g>
+
+              <g id="kael-back-leg-hip">
+                <path d="M -3,-118 L 32,-118 C 40,-90 38,-60 26,-46 C 12,-42 0,-54 -3,-78 Z" fill="#10161c" />
+                <g id="kael-back-leg-knee">
+                  <polygon points="4,-54 26,-54 29,-12 10,-12" fill="#10161c" />
+                  <g fill="#7d2428">
+                    <path d="M 4.5,-48 L 26.5,-48.5 L 27,-42 L 5,-41.5 Z" />
+                    <path d="M 26,-43 L 27,-37 L 7,-26 L 6.2,-32 Z" fill="#4a1316" />
+                    <path d="M 5.5,-42 L 27,-33 L 27.4,-27 L 6,-36 Z" />
+                    <path d="M 27,-29 L 27.6,-23 L 8.5,-13 L 7.8,-19 Z" fill="#4a1316" />
+                    <path d="M 7.2,-29 L 27.8,-20 L 28.2,-14 L 7.8,-23 Z" />
+                  </g>
+                  <path d="M 9,-14 L 29,-14 L 48,-5 Q 53,-2 50,0 L 13,0 Q 9,0 9,-5 Z" fill="#0b0f14" />
+                </g>
+              </g>
+
+              <g id="kael-left-arm-shoulder">
+                <path d="M 9,-216 Q 23,-218 30,-206 L 37,-160 Q 27,-151 15,-156 L 6,-198 Z" fill="#161b20" />
+                <g id="kael-left-arm-elbow">
+                  <path d="M 16,-162 L 36,-162 L 37,-144 L 17,-144 Z" fill="#161b20" />
+                  <path d="M 18,-148 L 36,-148 L 37,-118 L 20,-118 Z" fill="#ebe3cf" />
+                  <path d="M 18,-148 L 26,-148 L 27,-118 L 20,-118 Z" fill="#d4c7ac" />
+                  <path d="M 20,-119 L 36,-119 L 38,-105 Q 37,-98 30,-97 L 22,-97 Q 17,-99 18,-108 Z" fill="#f0bc92"
+                    stroke="#d69260" stroke-width="1.3" />
+                  <path d="M 23,-105 L 23,-98 M 28,-105 L 28,-98 M 33,-105 L 33,-99" stroke="#d69260"
+                    stroke-width="1.25" stroke-linecap="round" />
+                  <!-- Back-hand Short Katana (Twin Wakizashi #1 — True Layered Closed-Fist Grip!) -->
+                  <g id="kael-sword-left" style="display:none" transform="translate(28, -104) rotate(14)">
+                    <!-- LAYER 1: Palm & wrist heel BEHIND the katana hilt -->
+                    <path d="M -11,-8 Q -2,-10 5,-7 L 6,7 Q -2,9 -11,7 Z" fill="#e5ab7d" stroke="#c9824f" stroke-width="1.2" />
+                    <!-- LAYER 2: Katana Hilt, Diamond Tsuka-ito Wrap, Gold Tsuba & Curved Steel Blade -->
+                    <rect x="-24" y="-4.2" width="32" height="8.4" rx="2.5" fill="#181e26" stroke="#090c10"
+                      stroke-width="1.4" />
+                    <path d="M -20,-3.5 L -15,3.5 M -13,-3.5 L -8,3.5 M -6,-3.5 L -1,3.5 M 1,-3.5 L 5,3.5" stroke="#8f252c"
+                      stroke-width="2.1" />
+                    <ellipse cx="9" cy="0" rx="3.2" ry="9.5" fill="#c4a052" stroke="#2a2010" stroke-width="1.3" />
+                    <path d="M 12,-4.5 Q 70,-6 118,-1.5 L 106,4.8 Q 60,3.2 12,4.2 Z" fill="#cfdbe6" stroke="#22303c"
+                      stroke-width="1.4" />
+                    <path d="M 12,-4.5 Q 70,-6 118,-1.5 L 112,-0.2 Q 68,-2.5 12,-1.2 Z" fill="#f7fbff" />
+                    <path d="M 12,1.2 Q 62,1.2 106,3.8 L 106,4.8 Q 60,3.2 12,4.2 Z" fill="#5b6d7f" />
+                    <!-- LAYER 3: 4 Curled Clenched Fingers + Locking Thumb IN FRONT of the Hilt ("Mita Molawala") -->
+                    <g stroke="#c67e4b" stroke-width="1.25" stroke-linejoin="round">
+                      <rect x="-10.5" y="-5.4" width="4.0" height="10.8" rx="1.9" fill="#f0bc92" />
+                      <rect x="-6.6"  y="-5.7" width="4.1" height="11.4" rx="1.9" fill="#f3c198" />
+                      <rect x="-2.6"  y="-5.8" width="4.2" height="11.6" rx="1.9" fill="#f5c69e" />
+                      <rect x="1.5"   y="-5.5" width="4.2" height="11.0" rx="1.9" fill="#f5c69e" />
+                      <!-- Locking thumb wrapping snugly across the top knuckles behind the tsuba -->
+                      <path d="M -3.5,-7.6 Q 2.5,-8.4 6.2,-4.6 Q 6.8,-1.5 2.4,-1.2 Q -2.2,-1.4 -4.2,-4.2 Z" fill="#f5c69e" />
+                    </g>
+                  </g>
+                </g>
+              </g>
+
+              <g id="kael-front-leg-hip">
+                <path d="M -33,-118 L 3,-118 C 7,-88 1,-57 -13,-46 C -29,-43 -39,-60 -36,-88 Z" fill="#10161c" />
+                <g id="kael-front-leg-knee">
+                  <polygon points="-28,-54 -6,-54 -6,-12 -26,-12" fill="#10161c" />
+                  <g fill="#7d2428">
+                    <path d="M -28,-48 L -6,-48 L -6,-41.5 L -28,-41.5 Z" />
+                    <path d="M -6.5,-42 L -6,-36 L -27,-25 L -27.5,-31 Z" fill="#4a1316" />
+                    <path d="M -27.5,-42 L -6,-32.5 L -6,-26.5 L -27.5,-36 Z" />
+                    <path d="M -6.5,-28 L -6,-22 L -26.5,-12 L -27,-18 Z" fill="#4a1316" />
+                    <path d="M -27,-28.5 L -6,-19 L -6,-13 L -27,-22.5 Z" />
+                  </g>
+                  <path d="M -27,-14 L -6,-14 L 13,-5 Q 18,-2 15,0 L -23,0 Q -27,0 -27,-5 Z" fill="#0b0f14" />
+                </g>
+              </g>
+
+              <!-- Lower Tunic & Coat Skirt Flaps (drape smoothly under waist sash so NOTHING pokes out during fights, kicks, or crouch!) -->
+              <g id="kael-coat-skirt">
+                <path d="M -20,-152 L 28,-152 L 30,-110 Q 4,-104 -19,-110 Z" fill="#ebe3cf" />
+                <path d="M -35,-154 L 3,-154 L -4,-76 L -50,-82 Z" fill="#1d2329" />
+                <path d="M 18,-154 L 39,-154 L 46,-80 L 28,-76 Z" fill="#1d2329" />
+                <path d="M 3,-154 L -4,-76" fill="none" stroke="#2d3640" stroke-width="1.6" />
+                <path d="M -31,-134 Q -35,-106 -40,-83 M -15,-134 Q -17,-106 -20,-80 M 33,-134 Q 36,-106 39,-82"
+                  fill="none" stroke="#2c353f" stroke-width="1.7" stroke-linecap="round" />
+              </g>
+
+              <g id="kael-torso">
+                <path d="M -22,-224 L 24,-222 L 29,-146 Q 4,-142 -21,-146 Z" fill="#ebe3cf" />
+                <path d="M 21,-221 L 0,-166 L 13,-166 L 26,-214 Z" fill="#dcd0b6" />
+                <path d="M -15,-223 L 12,-186 L 1,-165 L -18,-165 L -18,-216 Z" fill="#ebe3cf" />
+                <path d="M -15,-223 L 12,-186 L 1,-165" fill="none" stroke="#c7b89c" stroke-width="1.5"
+                  stroke-linecap="round" />
+                <path d="M -34,-225 L -12,-222 L 3,-150 L -36,-150 Z" fill="#1d2329" />
+                <path d="M 19,-222 L 33,-218 L 40,-150 L 18,-150 Z" fill="#1d2329" />
+                <path d="M -12,-222 L 3,-150" fill="none" stroke="#2d3640" stroke-width="1.6" />
+                <path d="M -36,-161 Q 0,-155 37,-161 L 38,-144 Q 0,-138 -37,-144 Z" fill="#7d2428" />
+                <path d="M -34,-154 Q 0,-149 35,-154" fill="none" stroke="#521518" stroke-width="1.5"
+                  stroke-linecap="round" />
+              </g>
+
+              <g id="kael-scarf">
+                <g id="kael-scarf-tail">
+                  <path d="M -22,-232 C -48,-234 -67,-224 -86,-210 L -98,-213 L -92,-198 C -70,-197 -49,-214 -21,-221 Z"
+                    fill="#521518" />
+                  <path
+                    d="M -21,-239 C -48,-251 -70,-249 -92,-235 C -109,-224 -125,-225 -141,-240 C -133,-222 -123,-209 -105,-209 C -84,-209 -67,-227 -45,-227 C -36,-227 -28,-225 -21,-223 Z"
+                    fill="#7d2428" />
+                  <path d="M -25,-235 C -50,-243 -70,-240 -91,-228" fill="none" stroke="#a83238" stroke-width="1.8"
+                    stroke-linecap="round" />
+                </g>
+                <path
+                  d="M -33,-231 Q -16,-218 8,-215 Q 27,-214 35,-224 Q 39,-216 31,-209 Q 12,-201 -13,-211 Q -31,-219 -33,-231 Z"
+                  fill="#7d2428" />
+                <path
+                  d="M -27,-240 Q 2,-223 31,-235 Q 36,-230 32,-222 Q 11,-212 -14,-221 Q -29,-227 -32,-234 Q -31,-238 -27,-240 Z"
+                  fill="#7d2428" />
+                <path d="M -29,-232 Q 3,-214 32,-224 M -24,-217 Q 3,-204 30,-212" fill="none" stroke="#521518"
+                  stroke-width="2.2" stroke-linecap="round" />
+                <path d="M -23,-236 Q 2,-223 27,-232 M -21,-222 Q 3,-212 28,-219" fill="none" stroke="#a83238"
+                  stroke-width="1.8" stroke-linecap="round" />
+              </g>
+
+              <g id="kael-head-pivot">
+                <path
+                  d="M -23,-288 L -51,-279 L -37,-273 L -53,-261 L -35,-258 L -44,-245 L -27,-249 L -28,-238 L -9,-244 L -5,-285 Z"
+                  fill="#11151a" />
+                <path d="M 35,-283 L 47,-276 L 42,-269 L 37,-263 Z" fill="#11151a" />
+                <path d="M -9,-245 L 13,-244 L 13,-227 Q 2,-223 -9,-230 Z" fill="#f0bc92" />
+                <path d="M -9,-245 L 13,-244 L 13,-236 Q 1,-235 -9,-240 Z" fill="#d69260" />
+                <ellipse cx="-25.5" cy="-262" rx="6.2" ry="8.5" fill="#f0bc92" />
+                <path d="M -26.5,-265 Q -23.5,-262 -25.5,-258" fill="none" stroke="#d69260" stroke-width="1.4"
+                  stroke-linecap="round" />
+                <path
+                  d="M -16,-285 L 39,-284 C 43,-277 44,-269 45.5,-263 C 46.5,-258 44.5,-251 41,-245 C 35.5,-236.5 26.5,-233.5 16,-234.5 C 1,-236 -11,-244 -16,-257 C -18,-267 -17.5,-277 -16,-285 Z"
+                  fill="#f0bc92" />
+                <path id="kael-brow-left" d="M 4.0,-274.6 Q 12.5,-278.4 20.8,-275.4" fill="none" stroke="#11151a"
+                  stroke-width="2.6" stroke-linecap="round" />
+                <path id="kael-brow-right" d="M 31.0,-275.5 Q 36.8,-277.8 42.2,-275.2" fill="none" stroke="#11151a"
+                  stroke-width="2.4" stroke-linecap="round" />
+                <path d="M 30.5,-259.8 L 33.6,-255.8 Q 33.8,-254.4 30.8,-253.6" fill="none" stroke="#c47c4b"
+                  stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                <path id="kael-mouth-calm" d="M 21.5,-248.2 Q 27.8,-244.5 33.5,-248.2" fill="none" stroke="#c47c4b"
+                  stroke-width="2.2" stroke-linecap="round" />
+                <g id="kael-mouth-angry" style="display:none">
+                  <path d="M 21.0,-245.8 Q 27.8,-249.4 34.0,-245.6" fill="none" stroke="#b86b3e" stroke-width="2.3"
+                    stroke-linecap="round" />
+                </g>
+                <g id="kael-mouth-talk" style="display:none">
+                  <path d="M 21.2,-248.4 Q 27.8,-250.0 34.0,-248.2 Q 33.4,-242.0 27.6,-241.8 Q 21.8,-242.0 21.2,-248.4 Z"
+                    fill="#7d2c28" stroke="#9e5234" stroke-width="1.5" stroke-linejoin="round" />
+                  <path d="M 23.0,-248.2 Q 27.8,-248.8 32.4,-248.1 L 31.8,-246.2 Q 27.8,-246.8 23.6,-246.2 Z"
+                    fill="#fff6ee" />
+                </g>
+
+                <g id="kael-eye-left-lid" transform="translate(0, -266.5) scale(1, 1) translate(0, 266.5)">
+                  <path d="M 4.0,-266.2 Q 12.4,-272.8 20.4,-266.8 Q 12.4,-260.6 4.0,-266.2 Z" fill="#ffffff" />
+                  <g clip-path="url(#kael-left-eye-clip)">
+                    <circle cx="14.0" cy="-266.4" r="6.2" fill="#48e5f5" opacity="0.32" />
+                    <circle cx="14.0" cy="-266.4" r="5.0" fill="#48e5f5" />
+                  </g>
+                  <path d="M 3.0,-266.2 Q 12.4,-273.6 21.2,-266.9" fill="none" stroke="#11151a" stroke-width="2.8"
+                    stroke-linecap="round" />
+                </g>
+                <g id="kael-eye-right-lid" transform="translate(0, -266.5) scale(1, 1) translate(0, 266.5)">
+                  <path d="M 31.0,-266.6 Q 36.6,-272.4 41.6,-267.2 Q 36.5,-261.2 31.0,-266.6 Z" fill="#ffffff" />
+                  <g clip-path="url(#kael-right-eye-clip)">
+                    <circle cx="37.6" cy="-266.6" r="5.2" fill="#48e5f5" opacity="0.32" />
+                    <circle cx="37.6" cy="-266.6" r="4.1" fill="#48e5f5" />
+                  </g>
+                  <path d="M 30.2,-266.6 Q 36.6,-273.1 42.3,-267.3" fill="none" stroke="#11151a" stroke-width="2.6"
+                    stroke-linecap="round" />
+                </g>
+
+                <path
+                  d="M -25,-288 L 41,-285 L 45,-272 L 38,-277 L 33,-272 L 28,-279 L 19,-268 L 18,-278 L 6,-271 L 4,-278 L -7,-270 L -10,-252 L -17,-262 L -19,-274 Z"
+                  fill="#11151a" />
+                <path d="M -66,-286 Q 7,-266 81,-274 Q 84,-275 80,-277 Q 7,-270 -66,-288 Z" fill="#0c1015" />
+                <path d="M 11,-329 L -67,-290 Q -71,-288 -67,-285 Q 7,-269 81,-275 Q 86,-276 82,-279 Z"
+                  fill="#14191f" />
+                <path d="M -61,-292 Q 7,-276 76,-281" fill="none" stroke="#7d2428" stroke-width="3.2"
+                  stroke-linecap="round" />
+              </g>
+
+              <g id="kael-right-arm-shoulder">
+                <path d="M -26,-221 Q -15,-217 -14,-204 L -21,-156 Q -33,-148 -45,-155 L -40,-206 Q -36,-220 -26,-221 Z"
+                  fill="#161b20" />
+                <g id="kael-right-arm-elbow">
+                  <path d="M -43,-160 L -22,-160 L -23,-142 L -43,-142 Z" fill="#161b20" />
+                  <path d="M -42,-146 L -24,-146 L -25,-116 L -42,-116 Z" fill="#ebe3cf" />
+                  <path d="M -32,-146 L -24,-146 L -25,-116 L -33,-116 Z" fill="#d4c7ac" />
+                  <path d="M -43,-117 L -24,-117 L -23,-103 Q -24,-96 -31,-95 L -39,-95 Q -44,-97 -44,-106 Z"
+                    fill="#f0bc92" stroke="#d69260" stroke-width="1.3" />
+                  <path d="M -40,-103 L -40,-96 M -35,-103 L -35,-96 M -30,-103 L -29,-97" stroke="#d69260"
+                    stroke-width="1.25" stroke-linecap="round" />
+                  <!-- Front-hand Short Katana (Twin Wakizashi #2 — True Layered Closed-Fist Grip!) -->
+                  <g id="kael-sword-right" style="display:none" transform="translate(-33, -104) rotate(12)">
+                    <!-- LAYER 1: Palm & wrist heel BEHIND the katana hilt -->
+                    <path d="M -11,-8.2 Q -2,-10.2 5.5,-7.2 L 6.5,7.2 Q -2,9.2 -11,7.2 Z" fill="#e5ab7d" stroke="#c9824f" stroke-width="1.2" />
+                    <!-- LAYER 2: Katana Hilt, Diamond Tsuka-ito Wrap, Gold Tsuba & Curved Steel Blade -->
+                    <rect x="-25" y="-4.4" width="33" height="8.8" rx="2.5" fill="#181e26" stroke="#090c10"
+                      stroke-width="1.4" />
+                    <path d="M -21,-3.6 L -16,3.6 M -14,-3.6 L -9,3.6 M -7,-3.6 L -2,3.6 M 0,-3.6 L 5,3.6" stroke="#8f252c"
+                      stroke-width="2.2" />
+                    <ellipse cx="9" cy="0" rx="3.4" ry="10" fill="#c4a052" stroke="#2a2010" stroke-width="1.3" />
+                    <path d="M 12,-4.8 Q 74,-6.5 124,-1.5 L 112,5.0 Q 64,3.4 12,4.4 Z" fill="#d8e4ef" stroke="#22303c"
+                      stroke-width="1.4" />
+                    <path d="M 12,-4.8 Q 74,-6.5 124,-1.5 L 118,-0.2 Q 72,-2.6 12,-1.2 Z" fill="#ffffff" />
+                    <path d="M 12,1.4 Q 64,1.4 112,4.0 L 112,5.0 Q 64,3.4 12,4.4 Z" fill="#546678" />
+                    <!-- LAYER 3: 4 Curled Clenched Fingers + Locking Thumb IN FRONT of the Hilt ("Mita Molawala") -->
+                    <g stroke="#c67e4b" stroke-width="1.25" stroke-linejoin="round">
+                      <rect x="-10.8" y="-5.6" width="4.1" height="11.2" rx="1.9" fill="#f0bc92" />
+                      <rect x="-6.8"  y="-5.9" width="4.2" height="11.8" rx="1.9" fill="#f3c198" />
+                      <rect x="-2.7"  y="-6.0" width="4.3" height="12.0" rx="1.9" fill="#f5c69e" />
+                      <rect x="1.5"   y="-5.7" width="4.3" height="11.4" rx="1.9" fill="#f5c69e" />
+                      <!-- Locking thumb wrapping snugly across the top knuckles right behind the gold tsuba -->
+                      <path d="M -3.5,-7.8 Q 2.8,-8.8 6.5,-4.8 Q 7.0,-1.5 2.5,-1.2 Q -2.2,-1.4 -4.3,-4.4 Z" fill="#f5c69e" />
+                    </g>
+                  </g>
+                  <!-- Chaos Cave Key Held Securely Inside Kael's Front Hand (Used in Chapter 1 Finale Cutscene!) -->
+                  <g id="kael-chaos-key-hand" style="display:none" transform="translate(-33, -104) rotate(78)">
+                    <!-- Palm backing behind the golden key shaft -->
+                    <path d="M -10,-8 Q -1,-10 6,-7 L 7,7 Q -1,9 -10,7 Z" fill="#e5ab7d" stroke="#c9824f" stroke-width="1.2" />
+                    <!-- Ornate Ancient Golden & Obsidian Chaos Cave Key (crisp detail for close-up & wide shots!) -->
+                    <rect x="-22" y="-4.0" width="52" height="8.0" rx="2.6" fill="#e2ad42" stroke="#2a1608" stroke-width="1.35" />
+                    <rect x="-18" y="-2.2" width="44" height="2.2" rx="1" fill="#fff0b4" opacity="0.65" />
+                    <!-- Ornate Collar Ring & Glowing Runes along the Key Shaft -->
+                    <rect x="-14" y="-5.8" width="5.2" height="11.6" rx="1.4" fill="#f4c960" stroke="#2a1608" stroke-width="1.15" />
+                    <path d="M 8,-1.8 L 10.5,0 L 8,1.8 L 5.5,0 Z M 15,-1.8 L 17.5,0 L 15,1.8 L 12.5,0 Z M 22,-1.8 L 24.5,0 L 22,1.8 L 19.5,0 Z"
+                      fill="#f7d2ff" opacity="0.95" />
+                    <!-- Intricate Ancient Notched Key Teeth extending from Kael's raised grip -->
+                    <path d="M 14,3.8 L 14,15.5 L 19.5,15.5 L 19.5,9.5 L 23.5,9.5 L 23.5,17.2 L 29.5,17.2 L 29.5,3.8 Z"
+                      fill="#f2c45a" stroke="#2a1608" stroke-width="1.25" stroke-linejoin="round" />
+                    <path d="M 15.5,5.2 L 15.5,13.6 M 25.0,5.2 L 25.0,15.4" stroke="#fff2be" stroke-width="1.0" opacity="0.65" />
+                    <!-- Ornate Filigree Bow Ring & Blazing Faceted Amethyst Crystal Core (exact Sky Beam & Aura origin!) -->
+                    <circle cx="-31" cy="0" r="16.8" fill="#281236" stroke="#f2be4c" stroke-width="3.6" />
+                    <circle cx="-31" cy="0" r="16.8" fill="none" stroke="#2a1608" stroke-width="1.1" />
+                    <circle cx="-31" cy="0" r="12.2" fill="none" stroke="#ffe188" stroke-width="1.25" />
+                    <polygon id="kael-chaos-key-gem" points="-31,-10.2 -22.5,0 -31,10.2 -39.5,0" fill="#f4b2ff" stroke="#ffffff" stroke-width="1.35" />
+                    <polygon points="-31,-7.2 -26.2,-0.8 -31,2.0 -35.8,-0.8" fill="#ffffff" opacity="0.88" />
+                    <!-- Kael's 4 Curled Clenched Fingers + Locking Thumb Gripping the Key Shaft -->
+                    <g stroke="#c67e4b" stroke-width="1.2" stroke-linejoin="round">
+                      <rect x="-9.5" y="-5.2" width="3.9" height="10.4" rx="1.8" fill="#f0bc92" />
+                      <rect x="-5.7" y="-5.5" width="4.0" height="11.0" rx="1.8" fill="#f3c198" />
+                      <rect x="-1.8" y="-5.6" width="4.1" height="11.2" rx="1.8" fill="#f5c69e" />
+                      <rect x="2.2"  y="-5.3" width="4.1" height="10.6" rx="1.8" fill="#f5c69e" />
+                      <path d="M -3.0,-7.4 Q 2.6,-8.2 6.0,-4.4 Q 6.5,-1.4 2.2,-1.1 Q -2.0,-1.3 -3.8,-4.1 Z" fill="#f5c69e" />
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
+          </g>
+        </g>
+      </svg>
+      <canvas id="foreground-canvas" aria-hidden="true"></canvas>
+    </div>
+  </main>
+
+  <div id="area-banner" aria-live="polite">
+    <div id="area-banner-title">AREA 1 • SAKURA GRASSLAND</div>
+    <div id="area-banner-sub">OPEN MEADOWS • WILDFLOWERS • GENTLE HILLS</div>
+  </div>
+
+  <div class="journey-hud" aria-label="Connected 10-Area Adventure Progress">
+    <span class="journey-node active" data-area="0">1. Grassland</span>
+    <span class="journey-node" data-area="1">2. Trail</span>
+    <span class="journey-node" data-area="2">3. Rocks</span>
+    <span class="journey-node" data-area="3">4. River</span>
+    <span class="journey-node" data-area="4">5. Deep Forest</span>
+    <span class="journey-node" data-area="5">6. Viewpoint</span>
+    <span class="journey-node" data-area="6">7. Sakura Attalaya</span>
+    <span class="journey-node" data-area="7">8. Sky Highland</span>
+    <span class="journey-node" data-area="8">9. Bandit Bridge</span>
+    <span class="journey-node" data-area="9">10. Crimson Slopes</span>
+    <span class="journey-node" data-area="10">⚔️ 11. Boss Roof</span>
+    <span class="journey-node" data-area="11">🎬 12. Boss KO Clip</span>
+    <span class="journey-node" data-area="12">🌙 13. Moonlit Cliff</span>
+    <span class="journey-node" data-area="13">🌊 14. Moonlit River</span>
+    <span class="journey-node" data-area="14">🎬 15. Ch.1 Finale</span>
+  </div>
+
+  <div id="weapon-hud" role="toolbar" aria-label="Kael Weapon Selector">
+    <span class="weapon-hint">WEAPONS (Q)</span>
+    <button type="button" class="weapon-slot active" data-weapon="unarmed">
+      <span class="weapon-key">1</span> Unarmed
+    </button>
+    <button type="button" class="weapon-slot" data-weapon="dual-swords">
+      <span class="weapon-key">2</span> Twin Short Swords
+    </button>
+  </div>
+
+  <div id="hazard-toast" role="status" aria-live="polite"></div>
+
+  <div id="reunion-dialogue" role="dialog" aria-live="polite" aria-label="Mira and Kael Dialogue">
+    <div id="reunion-speaker-row">
+      <span id="reunion-speaker"><i class="bi bi-flower1" aria-hidden="true"></i> MIRA</span>
+      <span id="reunion-progress">1 / 5</span>
+    </div>
+    <div id="reunion-text"></div>
+    <div id="reunion-footer">
+      <button type="button" id="reunion-next-btn">[E / SPACE] Next <i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+    </div>
+  </div>
+
+  <!-- Kiki Messenger Opening Story Dialogue Overlay -->
+  <div id="pigeon-intro-dialogue" role="dialog" aria-live="polite">
+    <div id="pigeon-intro-header">
+      <span id="pigeon-intro-speaker"><i class="bi bi-feather" aria-hidden="true"></i> KIKI</span>
+      <span id="pigeon-intro-progress">1 / 3</span>
+    </div>
+    <div id="pigeon-intro-text"></div>
+    <div id="pigeon-intro-footer">
+      <button type="button" id="pigeon-intro-next-btn">Next (Space / E) <i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+    </div>
+  </div>
+
+  <!-- Time-Up Rescue Mission Retry Overlay -->
+  <div id="mission-fail-overlay" role="dialog" aria-modal="true">
+    <div class="mission-fail-card">
+      <div class="mission-fail-title"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Time's Up</div>
+      <div class="mission-fail-sub">The bandits escaped with Mira before you could free her! Follow Kiki
+        swiftly and hold <b>Shift</b> to sprint.</div>
+      <div class="mission-fail-actions">
+        <button type="button" id="retry-start-btn" class="mission-retry-btn"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Retry From Start (03:30)</button>
+        <button type="button" id="retry-bridge-btn" class="mission-retry-btn alt" style="display:none;"><i class="bi bi-flag" aria-hidden="true"></i> Retry From
+          Bandit Bridge (01:30)</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+
+</html>

@@ -1,0 +1,1255 @@
+/* ============================================================================
+   MYTHSBORN — PLAYER PERSPECTIVE ARTISTIC TRANSPARENT HUD & COMBAT GUIDE
+   Delicate frosted-glass elegance with Cinzel + Outfit typography & Bootstrap
+   Icons. Strictly scoped to `body[data-game-mode="player"]` so Developer Mode
+   stays 100% untouched!
+   ============================================================================ */
+
+/* Hide Dev-only chrome & old flat weapon bar in Player Mode (uses Radial Weapon Wheel!) */
+body[data-game-mode="player"] .top-hud,
+body[data-game-mode="player"] .journey-hud,
+body[data-game-mode="player"] #weapon-hud {
+  display: none !important;
+}
+
+#player-hud-root {
+  display: none;
+}
+
+body[data-game-mode="player"] #player-hud-root {
+  display: block;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* --- Subtle Artistic Combo Counter (Player Mode — Zero-Cost Satin Glass, No Live Blur Stall!) --- */
+body[data-game-mode="player"] #combo-badge {
+  top: 112px;
+  left: 20px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 224, 236, 0.36);
+  background: linear-gradient(180deg, rgba(22, 28, 46, 0.56) 0%, rgba(14, 18, 32, 0.48) 100%);
+  box-shadow: 0 6px 20px rgba(10, 14, 24, 0.24);
+  transform: translateZ(0);
+  contain: layout style;
+}
+
+body[data-game-mode="player"] #combo-count {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffe4b5;
+  text-shadow: 0 1px 8px rgba(255, 180, 120, 0.45);
+}
+
+body[data-game-mode="player"] #combo-label {
+  font-family: 'Outfit', sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: rgba(255, 244, 248, 0.92);
+}
+
+/* --- Subtle Transparent Satin-Glass Mission Timer (Player Mode — 0 GPU Blur Readback!) --- */
+body[data-game-mode="player"] #mission-timer-pill {
+  top: 58px;
+  right: 18px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: linear-gradient(180deg, rgba(20, 27, 44, 0.52) 0%, rgba(14, 19, 34, 0.42) 100%);
+  box-shadow: 0 6px 18px rgba(10, 14, 26, 0.22);
+  font-family: 'Outfit', sans-serif;
+  gap: 8px;
+  transform: translateZ(0);
+  contain: layout style;
+}
+
+body[data-game-mode="player"] #mission-timer-pill .p-timer-icon {
+  font-size: 13px;
+  color: #ffd7e6;
+}
+
+body[data-game-mode="player"] #mission-timer-clock {
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(10, 14, 26, 0.45);
+}
+
+body[data-game-mode="player"] #mission-timer-goal {
+  font-family: 'Outfit', sans-serif;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  color: rgba(246, 248, 255, 0.88);
+  border-left: 1px solid rgba(255, 255, 255, 0.20);
+  min-width: auto;
+}
+
+/* ============================================================================
+   TOP-LEFT: SIMPLE TRANSPARENT SATIN-GLASS KAEL STATUS HUD (60 FPS GPU-Safe)
+   ============================================================================ */
+.p-hud-topleft {
+  position: fixed;
+  top: 16px;
+  left: 18px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px 8px 10px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(20, 27, 44, 0.46) 0%, rgba(14, 19, 34, 0.36) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 24px rgba(12, 16, 28, 0.22);
+  pointer-events: none;
+  user-select: none;
+  transform: translateZ(0);
+  contain: layout style;
+}
+
+/* Graceful Circular Kael Medallion */
+.p-crest-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.p-crest-ring {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  padding: 2px;
+  background: linear-gradient(145deg, rgba(255, 236, 196, 0.92), rgba(212, 168, 106, 0.55));
+  box-shadow: 0 4px 14px rgba(10, 14, 28, 0.28);
+  transition: box-shadow 260ms ease;
+}
+
+.p-crest-wrap.super-glow .p-crest-ring {
+  box-shadow: 0 0 14px rgba(120, 235, 255, 0.55), 0 4px 14px rgba(10, 14, 28, 0.28);
+}
+
+.p-crest-wrap.low-hp .p-crest-ring {
+  background: linear-gradient(145deg, rgba(255, 138, 156, 0.95), rgba(206, 48, 76, 0.8));
+  box-shadow: 0 0 14px rgba(240, 74, 102, 0.55);
+}
+
+.p-crest-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 48% 34%, #3d5182 0%, #202642 64%, #131629 100%);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.p-crest-name {
+  margin-top: 3px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: rgba(255, 246, 236, 0.94);
+  text-shadow: 0 1px 4px rgba(10, 14, 24, 0.65);
+}
+
+/* Right Column: Area Title, Slim Silky Bars, Minimal Stance Toggle */
+.p-bars-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.p-area-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.p-area-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.p-area-icon {
+  font-size: 11.5px;
+  color: #ffc8de;
+  filter: drop-shadow(0 2px 2px rgba(8, 12, 24, 0.52)) drop-shadow(0 0 6px rgba(255, 168, 204, 0.65));
+}
+
+#p-area-text {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: rgba(255, 250, 252, 0.96);
+  text-shadow: 0 1px 5px rgba(10, 14, 26, 0.6);
+}
+
+/* Sleek, Prominent, Luminous Health & Energy Bars */
+.p-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.p-bar-ico {
+  width: 18px;
+  text-align: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.p-bar-ico.hp {
+  color: #ff6e90;
+  filter:
+    drop-shadow(0 2px 1.5px rgba(10, 12, 24, 0.65))
+    drop-shadow(0 5px 7px rgba(10, 12, 24, 0.35))
+    drop-shadow(0 0 8px rgba(255, 92, 132, 0.58));
+}
+
+.p-bar-ico.en {
+  color: #66e9ff;
+  filter:
+    drop-shadow(0 2px 1.5px rgba(10, 12, 24, 0.65))
+    drop-shadow(0 5px 7px rgba(10, 12, 24, 0.35))
+    drop-shadow(0 0 8px rgba(68, 224, 255, 0.65));
+}
+
+.p-bar-shell {
+  position: relative;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(6, 10, 20, 0.72) 0%, rgba(16, 22, 38, 0.58) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 3px 6px rgba(4, 8, 18, 0.74),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.16),
+    0 4px 8px rgba(8, 12, 24, 0.48),
+    0 8px 18px rgba(8, 12, 24, 0.26);
+  overflow: hidden;
+}
+
+.p-bar-shell.hp-shell {
+  width: 232px;
+  height: 15px;
+  box-shadow:
+    inset 0 3px 6px rgba(4, 8, 18, 0.74),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.16),
+    0 4px 9px rgba(8, 12, 24, 0.50),
+    0 8px 18px rgba(32, 180, 104, 0.26);
+}
+
+.p-bar-shell.en-shell {
+  width: 192px;
+  height: 11px;
+  box-shadow:
+    inset 0 3px 5px rgba(4, 8, 18, 0.74),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.16),
+    0 4px 9px rgba(8, 12, 24, 0.50),
+    0 8px 18px rgba(36, 178, 240, 0.28);
+}
+
+/* Smooth delayed fighting-game damage trail */
+#p-hp-trail {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff2bf 0%, #ff9d3b 100%);
+  transform-origin: left center;
+  transform: scaleX(1);
+  transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+#p-hp-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #8cffc0 0%, #2cd478 46%, #14964f 86%, #0d6e39 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.48),
+    inset 0 -2px 4px rgba(4, 42, 20, 0.42),
+    0 0 12px rgba(46, 232, 132, 0.65);
+  transform-origin: left center;
+  transform: scaleX(1);
+  transition: transform 150ms ease-out, background 260ms ease, filter 220ms ease;
+  will-change: transform;
+}
+
+#p-hp-fill.hp-mid {
+  background: linear-gradient(180deg, #ffef9e 0%, #f2b22c 48%, #c4760a 88%, #8f5205 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.46),
+    inset 0 -2px 4px rgba(58, 30, 0, 0.42),
+    0 0 12px rgba(245, 184, 52, 0.65);
+}
+
+#p-hp-fill.hp-low {
+  background: linear-gradient(180deg, #ffadb9 0%, #f03857 48%, #b31430 88%, #7d0a1f 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.42),
+    inset 0 -2px 4px rgba(58, 4, 14, 0.48),
+    0 0 14px rgba(245, 62, 92, 0.78);
+  animation: pLowHpPulse 0.8s ease-in-out infinite alternate;
+}
+
+#p-hp-fill.regenerating {
+  filter: brightness(1.18) drop-shadow(0 0 8px rgba(126, 255, 186, 0.9));
+}
+
+#p-en-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #b5f9ff 0%, #26bcfb 48%, #0c72cc 88%, #074c8c 100%);
+  box-shadow:
+    inset 0 2px 2.5px rgba(255, 255, 255, 0.50),
+    inset 0 -2px 3.5px rgba(4, 26, 58, 0.45),
+    0 0 12px rgba(56, 212, 255, 0.70);
+  transform-origin: left center;
+  transform: scaleX(1);
+  transition: transform 120ms ease-out, opacity 200ms ease;
+  will-change: transform;
+}
+
+#p-en-fill.en-low {
+  background: linear-gradient(180deg, #8aaac7 0%, #4e7291 52%, #2f4961 100%);
+  box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.25), inset 0 -2px 3px rgba(8, 16, 28, 0.45);
+  opacity: 0.84;
+}
+
+#p-en-fill.super-ready {
+  background: linear-gradient(180deg, #d4fcff 0%, #38ceff 46%, #1084e3 88%, #0959a3 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.58),
+    inset 0 -2px 3.5px rgba(4, 28, 64, 0.42),
+    0 0 15px rgba(84, 232, 255, 0.88);
+}
+
+/* Crisp top glass highlight sheen */
+.p-bar-gloss {
+  position: absolute;
+  top: 1.5px;
+  left: 4px;
+  right: 4px;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.42);
+  pointer-events: none;
+}
+
+/* Crisp, prominent numerals beside the bars */
+.p-bar-num {
+  font-family: 'Outfit', sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #ffffff;
+  text-shadow: 0 1px 5px rgba(8, 12, 24, 0.85);
+  font-variant-numeric: tabular-nums;
+  min-width: 58px;
+}
+
+.p-bar-num.en-num {
+  font-size: 11.5px;
+  color: #daf8ff;
+}
+
+#p-super-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1.5px 8px;
+  border-radius: 999px;
+  background: rgba(28, 152, 214, 0.34);
+  border: 1px solid rgba(132, 238, 255, 0.62);
+  font-family: 'Outfit', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #d6fbff;
+  text-shadow: 0 0 10px rgba(98, 232, 255, 0.85);
+  box-shadow: 0 0 12px rgba(64, 214, 255, 0.36);
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+#p-super-badge.ready {
+  opacity: 1;
+}
+
+/* Minimal Transparent Weapon Stance Chip */
+.p-weapon-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin-top: 1px;
+  padding: 2.5px 10px;
+  border-radius: 999px;
+  background: rgba(16, 22, 36, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  color: rgba(246, 250, 255, 0.92);
+  font-family: 'Outfit', sans-serif;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.p-weapon-pill:hover {
+  background: rgba(24, 34, 54, 0.44);
+  border-color: rgba(255, 255, 255, 0.36);
+}
+
+.p-weapon-pill.swords-active {
+  background: rgba(28, 86, 118, 0.38);
+  border-color: rgba(140, 238, 255, 0.48);
+  color: #e6fbff;
+}
+
+.p-keycap-mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-family: 'Outfit', sans-serif;
+  font-size: 9.5px;
+  font-weight: 600;
+}
+
+/* --- TOP-RIGHT: AIRY TRANSPARENT GLASS UTILITY PILLS --- */
+.p-hud-topright {
+  position: fixed;
+  top: 16px;
+  right: 18px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.p-util-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(20, 27, 44, 0.50) 0%, rgba(14, 19, 34, 0.40) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 14px rgba(10, 14, 26, 0.20);
+  color: rgba(250, 252, 255, 0.94);
+  font-family: 'Outfit', sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transform: translateZ(0);
+  transition: background 150ms ease, border-color 150ms ease, transform 120ms ease;
+}
+
+.p-util-btn i {
+  font-size: 13px;
+}
+
+.p-util-btn:hover {
+  background: rgba(22, 30, 48, 0.48);
+  border-color: rgba(255, 255, 255, 0.38);
+  transform: translateY(-1px);
+}
+
+.p-util-btn.active {
+  background: rgba(26, 86, 118, 0.36);
+  border-color: rgba(142, 238, 255, 0.45);
+  color: #e8fcff;
+}
+
+/* ============================================================================
+   COMBAT-SCENE-ONLY PAUSE FIGHT GUIDE (Artistic Translucent Frosted Glass)
+   ============================================================================ */
+#p-fight-guide-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 58;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  background: radial-gradient(circle at center, rgba(10, 13, 24, 0.38) 0%, rgba(8, 10, 20, 0.68) 100%);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  font-family: 'Outfit', sans-serif;
+}
+
+#p-fight-guide-overlay.open {
+  display: flex;
+  animation: pGuideFadeIn 220ms ease-out;
+}
+
+.p-fg-card {
+  width: min(540px, 100%);
+  padding: 24px 26px 20px;
+  border-radius: 20px;
+  background: rgba(14, 19, 32, 0.42);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 22px 54px rgba(6, 10, 22, 0.36);
+  color: #f4f7ff;
+}
+
+.p-fg-card.trick-theme {
+  border-color: rgba(255, 178, 208, 0.38);
+}
+
+.p-fg-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.p-fg-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 194, 218, 0.14);
+  border: 1px solid rgba(255, 194, 218, 0.32);
+  color: #ffdce9;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.p-fg-card.trick-theme .p-fg-pill {
+  background: rgba(142, 232, 255, 0.14);
+  border-color: rgba(142, 232, 255, 0.34);
+  color: #d6f8ff;
+}
+
+.p-fg-paused-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(255, 240, 214, 0.9);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+}
+
+#p-fg-title {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fff9f0;
+  margin-bottom: 7px;
+}
+
+#p-fg-desc {
+  font-size: 13.5px;
+  line-height: 1.56;
+  color: rgba(226, 234, 248, 0.88);
+  margin-bottom: 16px;
+}
+
+.p-fg-moves {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.p-fg-move-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.p-fg-key-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 110px;
+  flex-shrink: 0;
+}
+
+.p-tut-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 25px;
+  padding: 0 8px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.30);
+  font-family: 'Outfit', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.p-fg-move-text {
+  font-size: 13px;
+  font-weight: 400;
+  color: rgba(238, 244, 255, 0.92);
+  line-height: 1.42;
+}
+
+.p-fg-move-text b {
+  font-weight: 600;
+  color: #ffe6b8;
+}
+
+.p-fg-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.p-fg-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.p-fg-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.p-fg-dot.active {
+  width: 20px;
+  border-radius: 99px;
+  background: #ffdca2;
+}
+
+.p-fg-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.p-fg-btn-skip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(226, 234, 248, 0.88);
+  font-family: 'Outfit', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.p-fg-btn-skip:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.p-fg-btn-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 214, 230, 0.50);
+  background: linear-gradient(135deg, rgba(214, 72, 118, 0.82) 0%, rgba(162, 46, 86, 0.86) 100%);
+  color: #ffffff;
+  font-family: 'Outfit', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: filter 150ms ease, transform 120ms ease;
+}
+
+.p-fg-btn-next:hover {
+  filter: brightness(1.14);
+  transform: translateY(-1px);
+}
+
+/* --- QUICK MOVESET MODAL (? Moveset / H Key) --- */
+#p-controls-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 13, 24, 0.56);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  padding: 20px;
+}
+
+#p-controls-modal.open {
+  display: flex;
+}
+
+.p-controls-sheet {
+  width: min(510px, 100%);
+  padding: 22px 24px 18px;
+  border-radius: 20px;
+  background: rgba(14, 19, 32, 0.44);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 22px 54px rgba(6, 10, 22, 0.36);
+  color: #f4f7ff;
+}
+
+/* ============================================================================
+   TRANSPARENT FROSTED-GLASS COMMUNICATION (DIALOGUES), BANNERS & OVERLAYS
+   (Player Mode — Cohesive Airy Artistic Glass Across Every Screen Element!)
+   ============================================================================ */
+body[data-game-mode="player"] #pigeon-intro-dialogue,
+body[data-game-mode="player"] #reunion-dialogue {
+  background: rgba(14, 19, 32, 0.38);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 226, 238, 0.34);
+  box-shadow: 0 16px 42px rgba(8, 12, 24, 0.34);
+  border-radius: 20px;
+  font-family: 'Outfit', sans-serif;
+}
+
+body[data-game-mode="player"] #pigeon-intro-dialogue.is-kael,
+body[data-game-mode="player"] #reunion-dialogue.is-kael {
+  border-color: rgba(132, 238, 255, 0.42);
+  box-shadow: 0 16px 42px rgba(8, 12, 24, 0.34), 0 0 22px rgba(102, 232, 255, 0.14);
+}
+
+body[data-game-mode="player"] #pigeon-intro-speaker,
+body[data-game-mode="player"] #reunion-speaker {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  background: rgba(96, 36, 66, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 214, 230, 0.48);
+  box-shadow: 0 4px 14px rgba(8, 12, 24, 0.28);
+}
+
+body[data-game-mode="player"] #pigeon-intro-dialogue.is-kael #pigeon-intro-speaker,
+body[data-game-mode="player"] #reunion-dialogue.is-kael #reunion-speaker {
+  background: rgba(24, 82, 112, 0.72);
+  border-color: rgba(132, 238, 255, 0.56);
+}
+
+body[data-game-mode="player"] #pigeon-intro-progress,
+body[data-game-mode="player"] #reunion-progress {
+  background: rgba(14, 19, 32, 0.46);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  font-family: 'Outfit', sans-serif;
+}
+
+body[data-game-mode="player"] #pigeon-intro-text,
+body[data-game-mode="player"] #reunion-text {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 500;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(8, 12, 24, 0.65);
+}
+
+body[data-game-mode="player"] #pigeon-intro-next-btn,
+body[data-game-mode="player"] #reunion-next-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 224, 238, 0.42);
+  color: #fff6fa;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  transition: background 150ms ease, transform 120ms ease;
+}
+
+body[data-game-mode="player"] #pigeon-intro-next-btn:hover,
+body[data-game-mode="player"] #reunion-next-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  transform: translateY(-1px);
+}
+
+/* Transparent Area Discovery Banner, Hazard Toast & Boss Health Bar (Zero-Cost Satin Glass!) */
+body[data-game-mode="player"] #area-banner {
+  background: linear-gradient(180deg, rgba(18, 24, 40, 0.56) 0%, rgba(12, 16, 30, 0.48) 100%);
+  border: 1px solid rgba(255, 230, 240, 0.30);
+  box-shadow: 0 12px 32px rgba(8, 12, 24, 0.28);
+  transform: translate(-50%, -10px) translateZ(0);
+}
+
+body[data-game-mode="player"] #area-banner-title {
+  font-family: 'Cinzel', Georgia, serif;
+  font-weight: 700;
+  text-shadow: 0 2px 10px rgba(8, 12, 24, 0.55);
+}
+
+body[data-game-mode="player"] #area-banner-sub {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 500;
+  color: rgba(255, 220, 234, 0.92);
+}
+
+body[data-game-mode="player"] #hazard-toast {
+  background: linear-gradient(180deg, rgba(18, 26, 42, 0.62) 0%, rgba(12, 18, 32, 0.54) 100%);
+  border: 1px solid rgba(132, 232, 255, 0.44);
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+}
+
+body[data-game-mode="player"] #mission-fail-overlay {
+  background: rgba(8, 11, 22, 0.56);
+}
+
+body[data-game-mode="player"] .mission-fail-card {
+  background: rgba(16, 20, 34, 0.72);
+  border: 1px solid rgba(255, 148, 168, 0.42);
+  box-shadow: 0 22px 54px rgba(6, 10, 22, 0.48);
+  font-family: 'Outfit', sans-serif;
+}
+
+body[data-game-mode="player"] .mission-fail-title {
+  font-family: 'Cinzel', Georgia, serif;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Redesigned Final Boss Kurogane HUD — Cleanly Clear of Kael's HUD & Sunset Sun! */
+body[data-game-mode="player"] #boss-health-hud {
+  top: 132px !important;
+  left: 54% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  width: min(560px, calc(100vw - 48px)) !important;
+}
+
+body[data-game-mode="player"] #boss-health-hud .boss-hud-frame {
+  padding: 12px 18px 11px !important;
+  border-radius: 18px !important;
+  background: linear-gradient(145deg, rgba(22, 24, 42, 0.58) 0%, rgba(12, 14, 28, 0.48) 100%) !important;
+  border: 1px solid rgba(246, 214, 148, 0.34) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 10px 28px rgba(6, 8, 20, 0.42) !important;
+  font-family: 'Outfit', sans-serif !important;
+  transform: translateZ(0);
+}
+
+body[data-game-mode="player"] #boss-health-hud.phase2 .boss-hud-frame {
+  border-color: rgba(255, 118, 144, 0.62) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 198, 212, 0.22),
+    0 10px 28px rgba(6, 8, 20, 0.48),
+    0 0 22px rgba(232, 46, 82, 0.28) !important;
+}
+
+body[data-game-mode="player"] #boss-health-hud .boss-hud-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: 'Cinzel', Georgia, serif !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.11em !important;
+  color: #fff6e6 !important;
+  text-shadow: 0 2px 6px rgba(6, 8, 18, 0.78) !important;
+}
+
+body[data-game-mode="player"] #boss-health-hud .boss-hud-name i {
+  color: #ff7b96;
+  filter: drop-shadow(0 2px 3px rgba(8, 10, 22, 0.65));
+}
+
+body[data-game-mode="player"] #boss-health-hud .boss-hud-phase {
+  font-family: 'Outfit', sans-serif !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.10em !important;
+  padding: 2px 9px !important;
+  border-radius: 999px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  background: rgba(246, 204, 132, 0.18) !important;
+  border: 1px solid rgba(246, 204, 132, 0.45) !important;
+  color: #ffe8bd !important;
+}
+
+body[data-game-mode="player"] #boss-health-hud.phase2 .boss-hud-phase {
+  background: linear-gradient(90deg, rgba(224, 42, 74, 0.85), rgba(148, 16, 44, 0.88)) !important;
+  border-color: rgba(255, 176, 192, 0.72) !important;
+  color: #ffffff !important;
+}
+
+body[data-game-mode="player"] #boss-health-hud .boss-hud-hp-text {
+  font-family: 'Outfit', sans-serif !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 4px rgba(8, 10, 22, 0.82) !important;
+}
+
+body[data-game-mode="player"] #boss-health-hud .boss-hp-track {
+  height: 15px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, rgba(6, 8, 18, 0.78) 0%, rgba(16, 18, 34, 0.62) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  box-shadow:
+    inset 0 3px 6px rgba(4, 6, 16, 0.78),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.14),
+    0 4px 10px rgba(8, 10, 22, 0.52),
+    0 8px 18px rgba(206, 36, 68, 0.28) !important;
+}
+
+body[data-game-mode="player"] #boss-health-hud .boss-hp-trail {
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, #fff2c2 0%, #f59f3d 100%) !important;
+}
+
+body[data-game-mode="player"] #boss-health-hud .boss-hp-fill {
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, #ff99ab 0%, #e62e4f 48%, #9e122c 88%, #69081a 100%) !important;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.45),
+    inset 0 -2px 4px rgba(46, 4, 14, 0.48),
+    0 0 14px rgba(235, 48, 82, 0.68) !important;
+}
+
+body[data-game-mode="player"] #boss-health-hud .boss-hp-ticks {
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0%,
+    transparent calc(25% - 1px),
+    rgba(255, 255, 255, 0.14) calc(25% - 1px),
+    rgba(255, 255, 255, 0.14) 25%
+  ) !important;
+}
+
+body[data-game-mode="player"] #boss-health-hud .boss-hud-sub {
+  margin-top: 6px !important;
+  font-size: 10.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.08em !important;
+  color: rgba(224, 218, 236, 0.84) !important;
+}
+
+body[data-game-mode="player"] #boss-health-hud .boss-hud-move {
+  color: #ffe3ad !important;
+  font-weight: 600 !important;
+}
+
+/* ============================================================================
+   RADIAL WEAPON WHEEL (Press Q -> Scroll Mouse Wheel to Switch Weapons!)
+   ============================================================================ */
+#p-weapon-wheel-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 56;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, rgba(10, 14, 26, 0.32) 0%, rgba(8, 10, 20, 0.62) 100%);
+  font-family: 'Outfit', sans-serif;
+}
+
+#p-weapon-wheel-overlay.open {
+  display: flex;
+  animation: pGuideFadeIn 160ms ease-out;
+}
+
+.ww-wheel-container {
+  position: relative;
+  width: 360px;
+  height: 360px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.ww-ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 16px 38px rgba(4, 8, 20, 0.62));
+}
+
+.ww-pointer-ring {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ww-pointer-ring svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 10px rgba(247, 211, 136, 0.72));
+}
+
+.ww-slot {
+  position: absolute;
+  top: 50%;
+  width: 118px;
+  height: 132px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 6px;
+  border-radius: 18px;
+  background: rgba(16, 22, 38, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(232, 240, 255, 0.80);
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.ww-slot-0 {
+  left: 16px;
+}
+
+.ww-slot-1 {
+  right: 16px;
+}
+
+.ww-slot:hover,
+.ww-slot.active {
+  background: linear-gradient(180deg, rgba(168, 122, 52, 0.34) 0%, rgba(28, 38, 66, 0.56) 100%);
+  border-color: rgba(248, 214, 142, 0.78);
+  color: #ffffff;
+  transform: translateY(-50%) scale(1.06);
+  box-shadow: 0 8px 24px rgba(6, 10, 24, 0.45), 0 0 18px rgba(248, 214, 142, 0.24);
+}
+
+.ww-slot-key {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff6e0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ww-slot-art {
+  width: 76px;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 5px 10px rgba(6, 10, 22, 0.55));
+}
+
+.ww-slot-name {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.ww-center-hub {
+  position: relative;
+  z-index: 3;
+  width: 138px;
+  height: 138px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 12px;
+  cursor: pointer;
+}
+
+.ww-center-tag {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #f6cf86;
+  margin-bottom: 4px;
+}
+
+.ww-center-title {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.25;
+  margin-bottom: 4px;
+}
+
+.ww-center-stats {
+  font-size: 10px;
+  color: rgba(214, 226, 246, 0.86);
+  line-height: 1.3;
+}
+
+.ww-hint-bar {
+  position: absolute;
+  bottom: -44px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(14, 19, 34, 0.68);
+  border: 1px solid rgba(246, 214, 148, 0.28);
+  color: rgba(238, 244, 255, 0.90);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.ww-hint-bar i {
+  color: #f6cf86;
+  margin-right: 3px;
+}
+
+.p-controls-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.p-controls-head h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #fff6ea;
+}
+
+.p-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.p-ctrl-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.p-controls-foot {
+  margin-top: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.p-tut-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e8effc;
+  font-family: 'Outfit', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.p-tut-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+@keyframes pLowHpPulse {
+  from { filter: brightness(1); }
+  to { filter: brightness(1.24); }
+}
+
+@keyframes pGuideFadeIn {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (max-width: 680px) {
+  .p-bar-shell.hp-shell { width: 148px; }
+  .p-bar-shell.en-shell { width: 118px; }
+  .p-controls-grid { grid-template-columns: 1fr; }
+}
