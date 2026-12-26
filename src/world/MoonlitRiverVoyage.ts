@@ -3684,8 +3684,8 @@ export class MoonlitRiverVoyage {
     const phase = this.getCurrentPhase();
     const overallProg = this.arrived ? 1 : clamp(this.totalElapsed / TOTAL_VOYAGE_DURATION, 0, 1);
 
-    // A. Top-Center Voyage Progress & Phase Pill
-    const cx = logicalW * 0.5;
+    // A. Top-Center Voyage Progress & Phase Pill (shifted +34px right so it never clips Player Mode Health Bar!)
+    const cx = logicalW * 0.5 + 34;
     ctx.save();
     ctx.fillStyle = 'rgba(10, 18, 36, 0.88)';
     ctx.strokeStyle = phase.isCalm ? 'rgba(156, 232, 255, 0.65)' : 'rgba(255, 168, 92, 0.85)';

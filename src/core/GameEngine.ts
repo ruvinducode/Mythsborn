@@ -146,6 +146,13 @@ export class GameEngine {
     camY: number;
     camPrevX: number;
   } | null = null;
+  private sprintHintEl: HTMLDivElement | null = null;
+  private sprintHintVisible = false;
+  private sprintHintLearned = false;
+  private walkWithoutShiftTime = 0;
+  private sprintHoldTime = 0;
+  private sprintHintLinger = 0;
+
   private banditCutsceneSnapshot: {
     playerX: number;
     playerY: number;
@@ -440,6 +447,7 @@ export class GameEngine {
     }
     this.tutorial?.mount();
     this.weaponWheel?.mount();
+    this.mountSprintHint();
     this.input.mount();
     void this.gpuWater.init();
 
@@ -801,6 +809,8 @@ export class GameEngine {
     this.miraCutscene.destroy();
     this.tutorial?.destroy();
     this.weaponWheel?.destroy();
+    this.sprintHintEl?.remove();
+    this.sprintHintEl = null;
   }
 
   private resetEncounterAndPlayerCombat(): void {
@@ -1057,6 +1067,7 @@ export class GameEngine {
       this.tutorial?.isPaused() ||
       this.weaponWheel?.isOpen()
     ) {
+      this.setSprintHintVisible(false);
       this.lastTime = ts;
       this.input.clearEdgeTriggers();
       return;
@@ -1099,6 +1110,7 @@ export class GameEngine {
       this.input.clearEdgeTriggers();
     }
     if (riverVoyage.isActive()) {
+      this.setSprintHintVisible(false);
       this.input.syncDirectionalHold(ts);
       riverVoyage.update(dt, player, keys, this.time, combat, aerialCombo, elaraRescue, pigeonGuide);
       if (riverVoyage.consumeFinaleTrigger()) {
@@ -1714,7 +1726,103 @@ export class GameEngine {
 
     this.hud.sampleFps(ts, performance.now() - frameStartMs);
     this.hud.syncStatusAndToasts();
+    this.updateSprintHint(dt, keys);
     this.tutorial?.checkTriggers(player, this.systems);
+  }
+
+  private mountSprintHint(): void {
+    if (typeof document === 'undefined' || this.sprintHintEl) return;
+    const el = document.createElement('div');
+    el.id = 'sprint-hint-pill';
+    el.style.cssText = [
+      'position:fixed',
+      'left:50%',
+      'bottom:22px',
+      'transform:translateX(-50%) translateY(8px)',
+      'z-index:210',
+      'pointer-events:none',
+      'display:inline-flex',
+      'align-items:center',
+      'gap:6px',
+      'padding:6px 14px',
+      'border-radius:999px',
+      'background:rgba(8, 14, 28, 0.80)',
+      'border:1px solid rgba(138, 224, 255, 0.34)',
+      'box-shadow:0 6px 20px rgba(0, 0, 0, 0.38)',
+      'backdrop-filter:blur(6px)',
+      'color:rgba(232, 244, 255, 0.92)',
+      'font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif',
+      'font-size:11.5px',
+      'font-weight:600',
+      'letter-spacing:0.35px',
+      'opacity:0',
+      'transition:opacity 0.28s ease, transform 0.28s ease',
+    ].join(';');
+    el.innerHTML =
+      '<span>Hold</span>' +
+      '<kbd style="display:inline-block;padding:1px 6px;border-radius:5px;background:rgba(126,228,255,0.16);border:1px solid rgba(138,224,255,0.55);color:#9bf0ff;font-size:10.5px;font-weight:800;letter-spacing:0.6px;font-family:inherit;">SHIFT</kbd>' +
+      '<span>while moving to run faster</span>';
+    document.body.appendChild(el);
+    this.sprintHintEl = el;
+  }
+
+  private setSprintHintVisible(show: boolean): void {
+    if (this.sprintHintVisible === show) return;
+    this.sprintHintVisible = show;
+    if (!this.sprintHintEl) return;
+    this.sprintHintEl.style.opacity = show ? '1' : '0';
+    this.sprintHintEl.style.transform = show
+      ? 'translateX(-50%) translateY(0px)'
+      : 'translateX(-50%) translateY(8px)';
+  }
+
+  private updateSprintHint(dt: number, keys: InputState): void {
+    const { riverVoyage, elaraRescue, bossFight, shadowLieutenant, pigeonGuide, vines, bastion } = this.systems;
+    const blocked =
+      this.player.isDead ||
+      riverVoyage.isActive() ||
+      pigeonGuide.isBlockingControls() ||
+      elaraRescue.isDialogueActive() ||
+      bossFight.isDialogueActive() ||
+      shadowLieutenant.isDialogueActive() ||
+      vines.isSwinging() ||
+      bastion.isClimbingRope();
+    if (blocked) {
+      this.setSprintHintVisible(false);
+      return;
+    }
+
+    const movingInput = !!(keys.left || keys.right);
+    const sprinting = movingInput && !!keys.shift && Math.abs(this.player.vx) > 220;
+
+    if (sprinting) {
+      this.sprintHoldTime += dt;
+      this.walkWithoutShiftTime = 0;
+      this.sprintHintLinger = 0;
+      if (this.sprintHoldTime >= 0.45) {
+        this.sprintHintLearned = true;
+      }
+      this.setSprintHintVisible(false);
+      return;
+    }
+
+    if (movingInput && !keys.shift && this.player.onGround && !this.player.isCrouching && !this.player.isGuarding) {
+      this.walkWithoutShiftTime += dt;
+      // Show quickly at game start (0.35s) or after 2.4s of slow walking without Shift!
+      const threshold = !this.sprintHintLearned ? (this.player.x < 1600 ? 0.35 : 1.0) : 2.8;
+      if (this.walkWithoutShiftTime >= threshold) {
+        this.sprintHintLinger = 2.6;
+      }
+    } else if (!movingInput) {
+      this.walkWithoutShiftTime = Math.max(0, this.walkWithoutShiftTime - dt * 1.6);
+    }
+
+    if (this.sprintHintLinger > 0) {
+      this.sprintHintLinger = Math.max(0, this.sprintHintLinger - dt);
+      this.setSprintHintVisible(true);
+    } else {
+      this.setSprintHintVisible(false);
+    }
   }
 
   // =========================================================================
