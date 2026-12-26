@@ -1744,13 +1744,14 @@ export class GameEngine {
       'display:inline-flex',
       'align-items:center',
       'gap:6px',
-      'padding:6px 14px',
+      'padding:5px 14px',
       'border-radius:999px',
-      'background:rgba(8, 14, 28, 0.80)',
-      'border:1px solid rgba(138, 224, 255, 0.34)',
-      'box-shadow:0 6px 20px rgba(0, 0, 0, 0.38)',
-      'backdrop-filter:blur(6px)',
-      'color:rgba(232, 244, 255, 0.92)',
+      'background:rgba(8, 14, 28, 0.22)',
+      'border:1px solid rgba(255, 255, 255, 0.24)',
+      'box-shadow:0 4px 16px rgba(0, 0, 0, 0.16)',
+      'backdrop-filter:blur(4px)',
+      'color:rgba(245, 250, 255, 0.94)',
+      'text-shadow:0 1px 4px rgba(0, 0, 0, 0.72)',
       'font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif',
       'font-size:11.5px',
       'font-weight:600',
@@ -1760,7 +1761,7 @@ export class GameEngine {
     ].join(';');
     el.innerHTML =
       '<span>Hold</span>' +
-      '<kbd style="display:inline-block;padding:1px 6px;border-radius:5px;background:rgba(126,228,255,0.16);border:1px solid rgba(138,224,255,0.55);color:#9bf0ff;font-size:10.5px;font-weight:800;letter-spacing:0.6px;font-family:inherit;">SHIFT</kbd>' +
+      '<kbd style="display:inline-block;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,0.12);border:1px solid rgba(180,236,255,0.52);color:#b6f4ff;font-size:10.5px;font-weight:800;letter-spacing:0.6px;font-family:inherit;text-shadow:0 1px 3px rgba(0,0,0,0.65);">SHIFT</kbd>' +
       '<span>while moving to run faster</span>';
     document.body.appendChild(el);
     this.sprintHintEl = el;
