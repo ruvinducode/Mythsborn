@@ -23,7 +23,7 @@ body.is-touch-device #sprint-hint-pill {
 }
 
 /* ============================================================================
-   1. SLEEK PORTRAIT ROTATION HELPER (Shows on vertical mobile phones only)
+   1. SLEEK LANDSCAPE FULLSCREEN GATE (Mobile Phones held vertically only!)
    ============================================================================ */
 #mobile-rotate-overlay {
   position: fixed;
@@ -33,25 +33,29 @@ body.is-touch-device #sprint-hint-pill {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgba(5, 8, 18, 0.86);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: radial-gradient(circle at 50% 38%, rgba(16, 26, 52, 0.92), rgba(5, 8, 18, 0.96));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
   color: #f4f8ff;
   text-align: center;
 }
 
+#mobile-rotate-overlay.open {
+  display: flex;
+}
+
 .mro-card {
-  max-width: 320px;
-  padding: 24px 22px;
-  border-radius: 20px;
-  background: rgba(14, 22, 42, 0.72);
-  border: 1.5px solid rgba(255, 214, 140, 0.36);
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  max-width: 340px;
+  padding: 26px 24px;
+  border-radius: 22px;
+  background: rgba(14, 22, 42, 0.78);
+  border: 1.5px solid rgba(255, 214, 140, 0.42);
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.62);
 }
 
 .mro-icon {
-  font-size: 40px;
+  font-size: 44px;
   color: #ffd87a;
   display: inline-block;
   margin-bottom: 10px;
@@ -76,24 +80,36 @@ body.is-touch-device #sprint-hint-pill {
   font-size: 13px;
   line-height: 1.5;
   color: rgba(226, 238, 255, 0.88);
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
-.mro-bypass-btn {
-  padding: 8px 18px;
+.mro-fs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 18px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.10);
-  color: #e4f2ff;
-  font-size: 12px;
-  font-weight: 700;
+  border: 1.5px solid rgba(255, 220, 140, 0.82);
+  background: linear-gradient(135deg, rgba(255, 198, 96, 0.30), rgba(196, 62, 104, 0.36));
+  color: #fff6dc;
+  font: 800 13px/1 'Outfit', system-ui, sans-serif;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  box-shadow: 0 8px 24px rgba(255, 194, 96, 0.24);
   cursor: pointer;
 }
 
-@media (pointer: coarse) and (orientation: portrait) and (max-width: 640px) {
-  body.is-touch-device:not(.mobile-portrait-ok) #mobile-rotate-overlay {
-    display: flex;
-  }
+.mro-fs-btn:active {
+  transform: scale(0.96);
+}
+
+.mro-hint {
+  margin-top: 12px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: rgba(188, 206, 232, 0.72);
 }
 
 /* ============================================================================

@@ -5,11 +5,13 @@ import '@ui/launchMenu.css';
 import '@ui/mobileControls.css';
 import '@systems/registerModules';
 import { IS_PLAYER_MODE, applyRuntimeModeToDocument } from '@config/runtimeMode';
+import { fullscreenManager } from '@core/FullscreenManager';
 import { GameEngine } from '@core/GameEngine';
 import { LaunchMenuFlow } from '@ui/LaunchMenuFlow';
 
 function bootstrap(): void {
   applyRuntimeModeToDocument();
+  fullscreenManager.mount();
 
   // Developer Mode: skip intro/menu videos and launch directly into Area 1!
   if (!IS_PLAYER_MODE) {

@@ -23,7 +23,6 @@ export class MobileTouchControls {
   private readonly enabled: boolean;
 
   private root: HTMLDivElement | null = null;
-  private rotateOverlay: HTMLDivElement | null = null;
   private joyZone: HTMLDivElement | null = null;
   private joyKnob: HTMLDivElement | null = null;
   private superBtn: HTMLButtonElement | null = null;
@@ -66,25 +65,7 @@ export class MobileTouchControls {
     if (!this.enabled || typeof document === 'undefined' || this.root) return;
     document.body.classList.add('is-touch-device');
 
-    // 1. Sleek Portrait Rotation Helper Overlay (auto-shows via CSS only on portrait phones!)
-    const rot = document.createElement('div');
-    rot.id = 'mobile-rotate-overlay';
-    rot.innerHTML = `
-      <div class="mro-card">
-        <div class="mro-icon"><i class="bi bi-phone" aria-hidden="true"></i></div>
-        <div class="mro-title">ROTATE TO LANDSCAPE</div>
-        <div class="mro-sub">Turn your phone sideways for the full widescreen Mythsborn experience and comfortable touch controls.</div>
-        <button id="mro-bypass-btn" class="mro-bypass-btn" type="button">Continue in Portrait</button>
-      </div>
-    `;
-    rot.querySelector('#mro-bypass-btn')?.addEventListener('click', () => {
-      document.body.classList.add('mobile-portrait-ok');
-      audioManager.unlock();
-    });
-    document.body.appendChild(rot);
-    this.rotateOverlay = rot;
-
-    // 2. Multi-Touch Gamepad Overlay
+    // Multi-Touch Gamepad Overlay (Portrait Landscape Gate is owned globally by FullscreenManager!)
     const root = document.createElement('div');
     root.id = 'mobile-touch-controls';
     root.innerHTML = `
@@ -328,8 +309,6 @@ export class MobileTouchControls {
   public destroy(): void {
     this.root?.remove();
     this.root = null;
-    this.rotateOverlay?.remove();
-    this.rotateOverlay = null;
     this.dialogueNextBtn?.remove();
     this.dialogueNextBtn = null;
     this.joyZone = null;

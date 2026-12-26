@@ -355,6 +355,8 @@ export class InputManager {
         target.closest('#mobile-touch-controls') ||
         target.closest('#mobile-dialogue-next-btn') ||
         target.closest('#mobile-rotate-overlay') ||
+        target.closest('#p-fullscreen-btn') ||
+        target.closest('#lf-fs-btn') ||
         target.closest('#boss-hints-wrap') ||
         target.closest('#boss-hints-modal') ||
         target.closest('#chapter1-finale-overlay') ||

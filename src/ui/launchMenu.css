@@ -23,14 +23,15 @@
   pointer-events: none;
 }
 
-/* Exact 16:9 theater stage keeps menu buttons locked to the video's empty area on all screens */
+/* Full-bleed edge-to-edge full-screen theater stage on both PC & Landscape Mobile */
 .lf-stage {
-  position: relative;
-  width: min(100vw, 177.7778vh);
-  height: min(100vh, 56.25vw);
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
   background: #060811;
   overflow: hidden;
-  box-shadow: 0 0 80px rgba(0, 0, 0, 0.85);
 }
 
 .lf-video {

@@ -1,3 +1,4 @@
+import { fullscreenManager } from '@core/FullscreenManager';
 import type { WeaponMode } from '@/types/game';
 import { clamp } from '@utils/math';
 
@@ -193,6 +194,9 @@ export class PlayerHud {
         <button type="button" id="p-guide-btn" class="p-util-btn" title="Controls & Moveset (H)">
           <i class="bi bi-book" aria-hidden="true"></i><span>Moveset</span>
         </button>
+        <button type="button" id="p-fullscreen-btn" class="p-util-btn" title="Toggle Fullscreen">
+          <i class="bi bi-arrows-fullscreen" aria-hidden="true"></i><span>Full</span>
+        </button>
       </div>
 
       <!-- Quick Controls Reference Modal -->
@@ -266,6 +270,20 @@ export class PlayerHud {
       e.stopPropagation();
       guideBtn.blur();
       this.toggleControlsModal();
+    });
+
+    const fsBtn = root.querySelector<HTMLButtonElement>('#p-fullscreen-btn');
+    fsBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      fsBtn.blur();
+      void fullscreenManager.toggleFullscreen();
+    });
+    fullscreenManager.onChange((isFs) => {
+      if (!fsBtn) return;
+      fsBtn.classList.toggle('active', isFs);
+      fsBtn.innerHTML = isFs
+        ? '<i class="bi bi-fullscreen-exit" aria-hidden="true"></i><span>Exit</span>'
+        : '<i class="bi bi-arrows-fullscreen" aria-hidden="true"></i><span>Full</span>';
     });
 
     const closeBtn = root.querySelector<HTMLButtonElement>('#p-controls-close');

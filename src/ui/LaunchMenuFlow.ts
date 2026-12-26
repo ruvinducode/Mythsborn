@@ -1,4 +1,5 @@
 import { audioManager } from '@core/AudioManager';
+import { fullscreenManager } from '@core/FullscreenManager';
 import { SaveSystem } from '@core/SaveSystem';
 import { STORAGE_SEEN_CUTSCENES } from '@ui/CutscenePlayer';
 import type { CheckpointData } from '@/types/game';
@@ -76,6 +77,9 @@ export class LaunchMenuFlow {
         </div>
 
         <div class="lf-corner-controls">
+          <button type="button" id="lf-fs-btn" class="lf-pill-btn" title="Toggle Fullscreen">
+            <i class="bi bi-arrows-fullscreen" aria-hidden="true"></i><span>Fullscreen</span>
+          </button>
           <button type="button" id="lf-skip-btn" class="lf-pill-btn hidden">
             <i class="bi bi-skip-forward-fill" aria-hidden="true"></i><span>Skip</span>
           </button>
@@ -114,7 +118,20 @@ export class LaunchMenuFlow {
 
     this.enterGate?.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
+      void fullscreenManager.enterFullscreen();
       this.enterWithFullSound();
+    });
+
+    const fsBtn = root.querySelector<HTMLButtonElement>('#lf-fs-btn');
+    fsBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      void fullscreenManager.toggleFullscreen();
+    });
+    fullscreenManager.onChange((isFs) => {
+      if (!fsBtn) return;
+      fsBtn.innerHTML = isFs
+        ? '<i class="bi bi-fullscreen-exit" aria-hidden="true"></i><span>Exit</span>'
+        : '<i class="bi bi-arrows-fullscreen" aria-hidden="true"></i><span>Fullscreen</span>';
     });
 
     this.btnSkip?.addEventListener('click', (e) => {
@@ -331,6 +348,7 @@ export class LaunchMenuFlow {
     for (const btn of buttons) {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
+        void fullscreenManager.enterFullscreen();
         if (this.vidLoop && this.vidLoop.muted) {
           this.vidLoop.muted = false;
         }

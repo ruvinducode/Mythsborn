@@ -1,0 +1,10 @@
+{
+  "name": "Mythsborn — Sakura World",
+  "short_name": "Mythsborn",
+  "description": "2D Side-Scrolling Anime Action Adventure",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#060811",
+  "theme_color": "#060811"
+}
