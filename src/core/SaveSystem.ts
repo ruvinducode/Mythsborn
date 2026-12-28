@@ -106,7 +106,7 @@ export class SaveSystem {
           miniBossDefeated: isEndingZone || !!(shadowLieutenant && shadowLieutenant.phase === 'defeated'),
           pagodaBellRung: isEndingZone || !!(pagoda && pagoda.bell && pagoda.bell.rung),
           pagodaNinjasDead: pagoda && pagoda.archers ? pagoda.archers.map((a) => isEndingZone || !a.alive) : [],
-          bossDefeated: isEndingZone || !!(bossFight && bossFight.defeated),
+          bossDefeated: isEndingZone || !!(bossFight && bossFight.defeated && bossFight.escapedToRiver),
         },
       };
 

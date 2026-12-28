@@ -486,10 +486,12 @@ export class KuroganeEscapeCutscene {
     if (e.code === 'Escape') {
       e.preventDefault();
       e.stopImmediatePropagation();
+      if (e.repeat || this.elapsed < 0.75) return;
       this.finish();
     } else if (e.code === 'Space' || e.code === 'Enter') {
       e.preventDefault();
       e.stopImmediatePropagation();
+      if (e.repeat || this.elapsed < 0.75) return;
       const cur = this.getShotAt(this.elapsed);
       if (cur.id < KUROGANE_ESCAPE_SHOTS.length - 1) {
         this.voices?.stopCurrent();

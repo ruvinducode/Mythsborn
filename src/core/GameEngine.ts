@@ -348,7 +348,7 @@ export class GameEngine {
     });
 
     this.kuroganeEscapeCutscene = new KuroganeEscapeCutscene({
-      persist: IS_PLAYER_MODE,
+      persist: false,
       onStart: () => this.beginKuroganeEscapeCutscene(),
       onRenderFrame: (frame) => this.renderKuroganeEscapeCutsceneFrame(frame),
       onEnd: () => this.endKuroganeEscapeCutscene(),
@@ -447,6 +447,8 @@ export class GameEngine {
     this.chapterOneFinale.mount();
     if (IS_PLAYER_MODE && resumeSave && resumeSave.progress?.bossDefeated) {
       this.kuroganeEscapeCutscene.markSeen();
+    } else {
+      this.kuroganeEscapeCutscene.resetSeen();
     }
     if (IS_PLAYER_MODE && resumeSave && (resumeSave.progress?.banditsCleared || resumeSave.x >= 18200)) {
       this.cutscenes?.markSeen('bandit_bridge');
@@ -6143,6 +6145,9 @@ export class GameEngine {
     pigeonGuide.resetForTeleport(this.player, false);
 
     this.input.resetAll();
+    if (IS_PLAYER_MODE) {
+      this.saveSystem.saveCheckpoint(this.player, this.systems, true);
+    }
     this.input.clearEdgeTriggers();
     this.saveSystem.saveCheckpoint(this.player, this.systems, true);
   }
