@@ -640,7 +640,7 @@
         : { cx: 27580, x1: 27140, x2: 28020, y: -2064 };
 
       // Boss Combat Stats (VERY HARD Final Boss!)
-      this.maxHp = 1200;
+      this.maxHp = 800;
       this.hp = this.maxHp;
       this.trailHp = this.maxHp;
       this.phase = 1; // 1 -> 2 at <= 50% HP (Shadow Awakening!)
@@ -893,7 +893,7 @@
               <span class="boss-hud-name"><i class="bi bi-shield-fill-exclamation" aria-hidden="true"></i> SHADOW RONIN — GANG LEADER KUROGANE</span>
               <span class="boss-hud-phase" id="boss-hud-phase">PHASE I</span>
             </div>
-            <span class="boss-hud-hp-text" id="boss-hud-hp-text">1200 / 1200</span>
+            <span class="boss-hud-hp-text" id="boss-hud-hp-text">800 / 800</span>
           </div>
           <div class="boss-hp-track">
             <div class="boss-hp-trail" id="boss-hp-trail"></div>
@@ -1145,7 +1145,7 @@
         player.visualFacing = threatFace;
         player.turnTimer = 0;
         if (unblockable) {
-          const chip = Math.round(dmg * 0.42);
+          const chip = Math.round(dmg * 0.30);
           player.hp = Math.max(0, player.hp - chip);
           player.vx = knockDir * 320;
           player.vy = -290;
@@ -1197,9 +1197,9 @@
 
       // Direct Hit!
       if (this.counterRetaliationTimer > 0) {
-        dmg = Math.round(dmg * 2.25);
+        dmg = Math.round(dmg * 1.30);
       } else if (this._combatRef && this._combatRef.activeAttack) {
-        dmg = Math.round(dmg * 2.0);
+        dmg = Math.round(dmg * 1.15);
       }
       this.playerHitCooldown = dmg >= 15 ? 0.58 : 0.38;
       this.damageFlashTimer = dmg >= 15 ? 0.48 : 0.34;
@@ -2088,7 +2088,7 @@
             this.jumpHitDone = true;
             this._spawnDust(this.x + this.facing * 26, this.y, -this.facing, 5);
             if (window.sakuraAudio) window.sakuraAudio.playEnemyAttack('sword');
-            this._damagePlayer(player, 13, this.facing, 'Leaping Kabuto Cleave!', false, 'high', this.y - 68);
+            this._damagePlayer(player, 8, this.facing, 'Leaping Kabuto Cleave!', false, 'high', this.y - 68);
           }
         } else if (!this.onGround && Math.random() < dt * 15) {
           this.afterimages.push({ x: this.x, y: this.y, facing: this.facing, life: 0, maxLife: 0.20 });
@@ -2102,7 +2102,7 @@
           this.x = clamp(this.x + this.facing * stepSpeed * dt, this.arena.x1 + 52, this.arena.x2 - 52);
         }
         const hitMarks = [0.18, 0.38, 0.59, 0.82];
-        const hitDmgs  = [7, 8, 8, 10];
+        const hitDmgs  = [4, 5, 5, 6];
         const hitZones = ['high', 'low', 'low', 'high'];
         const hitYs    = [this.y - 78, this.y - 30, this.y - 38, this.y - 82];
         for (let i = 0; i < 4; i++) {
@@ -2142,7 +2142,7 @@
           }
           if (!this.swingHitFlags[1] && playerFeetDelta < 74 && (dist * this.facing) > -34 && Math.abs(dist) < 170) {
             this.swingHitFlags[1] = true;
-            this._damagePlayer(player, 17, this.facing, 'Flash Lunge Pierce!', false, 'thrust', this.y - 54);
+            this._damagePlayer(player, 10, this.facing, 'Flash Lunge Pierce!', false, 'thrust', this.y - 54);
           }
         }
         this.prevProg = p;
@@ -2171,7 +2171,7 @@
           }
           // Continuous 360° active sword sweep hit window during BOTH 3D Z-Depth Turns so spin slashes reliably connect!
           const turnIdx = inTurn1 ? 1 : 4;
-          const turnDmg = inTurn1 ? 14 : 15;
+          const turnDmg = inTurn1 ? 8 : 9;
           if (!this.swingHitFlags[turnIdx] && playerFeetDelta < 88 && Math.abs(dist) < 168) {
             const hitDir = dist >= 0 ? 1 : -1;
             const prevCd = this.playerHitCooldown;
@@ -2184,7 +2184,7 @@
 
         // 6 sword hit beats + 8 flying wind-blade slices!
         const hitMarks = [0.11, 0.24, 0.44, 0.54, 0.66, 0.86];
-        const hitDmgs  = [13, 14, 13, 13, 15, 20];
+        const hitDmgs  = [7, 8, 7, 7, 9, 12];
         const hitRange = [140, 168, 144, 144, 168, 160];
         const hitZones = ['low', 'mid', 'high', 'low', 'mid', 'high'];
         const hitYs    = [this.y - 34, this.y - 54, this.y - 78, this.y - 36, this.y - 56, this.y - 84];
@@ -2202,7 +2202,7 @@
                   y: baseY + offsetY,
                   vx: this.facing * (i === 5 ? 700 : 620),
                   dir: this.facing,
-                  dmg: 12,
+                  dmg: 7,
                   blockable: Math.random() < 0.2,
                   life: 0, maxLife: 1.15,
                   hitDone: false
@@ -2305,7 +2305,7 @@
             if (this.jumpMode === 'aerial_slash' && !this.jumpHitDone && Math.abs(dist) < 140 && Math.abs(playerFeetDelta) < 82) {
               this.jumpHitDone = true;
               if (window.sakuraAudio) window.sakuraAudio.playEnemyAttack('sword');
-              this._damagePlayer(player, 13, this.facing, 'Leaping Kabuto Cleave!', false, 'high', this.y - 72);
+              this._damagePlayer(player, 8, this.facing, 'Leaping Kabuto Cleave!', false, 'high', this.y - 72);
             }
             this.state = 'idle';
             this.stateTimer = 0;
@@ -2358,14 +2358,14 @@
           if (!ef.hitDone && ef.life >= 0.16 && ef.life <= 0.42) {
             if (px >= ef.x1 && px <= ef.x2 && Math.abs((player.y + player.h) - this.y) < 92) {
               ef.hitDone = true;
-              this._damagePlayer(player, 28, ef.dir, 'SUPER: Shadow Severing Gale!', true, undefined, undefined, true);
+              this._damagePlayer(player, 16, ef.dir, 'SUPER: Shadow Severing Gale!', true, undefined, undefined, true);
             }
           }
         } else if (ef.kind === 'gale_wave') {
           ef.x += ef.vx * dt;
           if (!ef.hitDone && Math.abs(ef.x - px) < 58 && Math.abs((player.y + player.h) - ef.y) < 110) {
             ef.hitDone = true;
-            this._damagePlayer(player, 28, ef.dir, 'SUPER: Severing Gale Wave!', true, undefined, undefined, true);
+            this._damagePlayer(player, 16, ef.dir, 'SUPER: Severing Gale Wave!', true, undefined, undefined, true);
           }
         }
       }
