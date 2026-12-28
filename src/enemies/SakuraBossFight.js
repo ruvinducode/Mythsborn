@@ -2102,7 +2102,7 @@
           this.x = clamp(this.x + this.facing * stepSpeed * dt, this.arena.x1 + 52, this.arena.x2 - 52);
         }
         const hitMarks = [0.18, 0.38, 0.59, 0.82];
-        const hitDmgs  = [4, 5, 5, 6];
+        const hitDmgs  = [10, 10, 10, 10];
         const hitZones = ['high', 'low', 'low', 'high'];
         const hitYs    = [this.y - 78, this.y - 30, this.y - 38, this.y - 82];
         for (let i = 0; i < 4; i++) {
